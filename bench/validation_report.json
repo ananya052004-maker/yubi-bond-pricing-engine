@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "quantlib_version": "1.44",
+    "numpy_version": "2.5.5"
+  },
+  "external_validation_vs_quantlib": [
+    {
+      "convention": "ACT_ACT_ICMA",
+      "checks": [
+        "clean_price",
+        "dirty_price",
+        "accrued_interest"
+      ],
+      "bonds_tested": 5,
+      "comparisons": 12,
+      "tolerance": 1e-06,
+      "max_abs_diff": {
+        "clean_price": 1.8474111129762605e-13,
+        "dirty_price": 1.8474111129762605e-13,
+        "accrued_interest": 1.1102230246251565e-14
+      },
+      "result": "PASS"
+    },
+    {
+      "convention": "ACT_365F",
+      "checks": [
+        "accrued_interest"
+      ],
+      "bonds_tested": 5,
+      "comparisons": 12,
+      "tolerance": 1e-06,
+      "max_abs_diff": {
+        "accrued_interest": 9.769962616701378e-15
+      },
+      "result": "PASS"
+    },
+    {
+      "convention": "ACT_360",
+      "checks": [
+        "accrued_interest"
+      ],
+      "bonds_tested": 5,
+      "comparisons": 12,
+      "tolerance": 1e-06,
+      "max_abs_diff": {
+        "accrued_interest": 7.549516567451064e-15
+      },
+      "result": "PASS"
+    },
+    {
+      "convention": "THIRTY_360",
+      "checks": [
+        "accrued_interest"
+      ],
+      "bonds_tested": 5,
+      "comparisons": 12,
+      "tolerance": 1e-06,
+      "max_abs_diff": {
+        "accrued_interest": 8.659739592076221e-15
+      },
+      "result": "PASS"
+    },
+    {
+      "convention": "ACT_ACT_INDIA",
+      "status": "NOT_COVERED",
+      "reason": "QuantLib has no direct equivalent of the SEBI-specific ACT_ACT_INDIA convention (a single 366-vs-365-day-year switch, not full ISDA actual/actual) - comparing it against QuantLib's ActualActual(ISDA), which uses a different algorithm, would not be a meaningful external check. See docs/DECISIONS.md, Phase 1 and Phase 7."
+    }
+  ],
+  "internal_validation_batch_vs_reference": {
+    "bonds_tested": 5000,
+    "tolerance": 1e-08,
+    "max_abs_diff_clean_price": 1.7462298274040222e-09,
+    "result": "PASS"
+  }
+}

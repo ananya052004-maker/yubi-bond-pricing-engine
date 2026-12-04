@@ -1,4 +1,4 @@
-"""FastAPI app: POST /price, /yield, /risk, /explain, /batch, /zspread.
+"""FastAPI app: POST /price, /yield, /risk, /risk/scenarios, /explain, /batch, /zspread.
 
 Every engine-raised `ValueError` (invalid settlement date, etc.) or
 `SolverError` becomes a 400 with the engine's own message, rather than a
@@ -16,13 +16,14 @@ from typing import Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from bondengine.instruments.termsheet import TermSheet
 from bondengine.pricing.batch import price_batch
 from bondengine.pricing.explain import explain_price
 from bondengine.pricing.reference import YieldConvention, accrued_interest, price_from_yield
 from bondengine.pricing.risk import compute_risk
+from bondengine.pricing.scenarios import DEFAULT_SHOCKS_BPS, compute_risk_scenarios
 from bondengine.pricing.solver import SolverError, yield_from_price
 from bondengine.pricing.zspread import ZeroCurve, solve_zspread
 
@@ -137,6 +138,59 @@ def risk(request: SingleBondRequest) -> RiskResponse:
         modified_duration=result.modified_duration,
         convexity=result.convexity,
         pv01=result.pv01,
+    )
+
+
+class RiskScenarioRequest(BaseModel):
+    term_sheet: TermSheet
+    settlement_date: date
+    base_yield: Decimal
+    yield_convention: YieldConvention = YieldConvention.PERIODIC
+    shocks_bps: list[Decimal] = Field(default_factory=lambda: list(DEFAULT_SHOCKS_BPS))
+
+
+class RiskScenarioResult(BaseModel):
+    yield_shock_bps: Decimal
+    yield_rate: Decimal
+    clean_price: Decimal
+    dirty_price: Decimal
+    modified_duration: Decimal
+    convexity: Decimal
+    pv01: Decimal
+
+
+class RiskScenarioResponse(BaseModel):
+    scenarios: list[RiskScenarioResult]
+
+
+@app.post("/risk/scenarios", response_model=RiskScenarioResponse)
+def risk_scenarios(request: RiskScenarioRequest) -> RiskScenarioResponse:
+    """How price and risk change if the market yield moves - the same
+    price_from_yield/compute_risk calls as /price and /risk, run once per
+    requested shock (in basis points) instead of once."""
+    try:
+        results = compute_risk_scenarios(
+            request.term_sheet,
+            request.settlement_date,
+            request.base_yield,
+            request.yield_convention,
+            tuple(request.shocks_bps),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return RiskScenarioResponse(
+        scenarios=[
+            RiskScenarioResult(
+                yield_shock_bps=r.yield_shock_bps,
+                yield_rate=r.yield_rate,
+                clean_price=r.clean_price,
+                dirty_price=r.dirty_price,
+                modified_duration=r.modified_duration,
+                convexity=r.convexity,
+                pv01=r.pv01,
+            )
+            for r in results
+        ]
     )
 
 

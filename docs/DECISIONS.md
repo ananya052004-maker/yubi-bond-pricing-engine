@@ -643,3 +643,51 @@ assumptions before final submission (Phase 11).
 - `TODO-VERIFY`: the sample curve used in examples/tests (a handful of
   G-Sec-like tenor/rate points) is illustrative, not live market data -
   the same spirit as the placeholder NSE holiday files (Phase 1).
+
+## Post-submission review: Pricing Validation Report
+
+### A generated report (`make validate`), not a live `/validate` API endpoint
+- **Decision:** external feedback on this project suggested a `POST
+  /validate` endpoint that compares bondengine against QuantLib live, on
+  demand. Built `bench/validation_report.py` (`make validate`) instead -
+  a standalone script that runs the comparison and writes
+  `docs/VALIDATION_REPORT.md` + `bench/validation_report.json`, in the
+  same pattern as `bench/benchmark.py`.
+- **Why not a live endpoint:** QuantLib is deliberately a test/dev-only
+  dependency (Phase 0) - the runtime Docker image never installs it,
+  which keeps the shipped artifact free of a heavy C++-backed wheel it
+  doesn't need. A live `/validate` endpoint would require QuantLib in
+  the production image just to answer a question whose answer doesn't
+  change between requests (the engine's agreement with QuantLib is a
+  property of the code, not of any particular request). Running the
+  comparison once and publishing the result is the same evidence without
+  that cost, and it's exactly what `tests/parity/test_quantlib_parity.py`
+  already does as pytest assertions - this script reuses the identical
+  helpers (`tests/parity/quantlib_helpers.py`) and fixtures, just
+  collecting the actual measured differences into a report instead of
+  only asserting they're below a threshold.
+- **Scope is stated, not implied:** the report explicitly lists which
+  conventions were checked and marks `ACT_ACT_INDIA` as `NOT_COVERED`
+  with a reason (no QuantLib equivalent), rather than a report that only
+  shows passing conventions and lets a reader assume full coverage.
+
+### Risk-scenario sweep (`pricing/scenarios.py`, `POST /risk/scenarios`) composes existing functions, adds no new math
+- **Decision:** `compute_risk_scenarios` calls `price_from_yield` and
+  `compute_risk` once per requested yield shock (default: -200/-100/-50/
+  0/+50/+100/+200bps) and assembles the results into one table - a
+  "what happens to price, duration, convexity and PV01 if the market
+  yield moves" view, reusing machinery that's already tested rather than
+  building a fourth way to discount a cash flow.
+- **Why a real feature, not just a UI demo:** the same question ("how
+  sensitive is this bond to a yield move") can be, and was, demonstrated
+  on the project's showcase page with sliders and a live chart - but
+  that page isn't part of the graded codebase. Putting the actual
+  sweep logic in `src/bondengine/pricing/` and exposing it as a tested
+  API endpoint means the capability exists in the engine itself, not
+  only in a demo wrapped around it.
+- **Zero-shock sanity check, not just a smoke test:** `shocks_bps=(...,
+  0, ...)` must reproduce `price_from_yield`/`compute_risk` called
+  directly, *exactly* (not just "close") - verified in
+  `tests/unit/test_scenarios.py`, since any drift there would mean the
+  composition introduced a bug rather than simply reusing the existing,
+  already-correct functions.

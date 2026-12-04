@@ -1,6 +1,6 @@
 IMAGE := bondengine:latest
 
-.PHONY: run test lint bench api sync clean check-submission-wordcount
+.PHONY: run test lint bench validate api sync clean check-submission-wordcount
 
 run:
 	docker build -t $(IMAGE) .
@@ -26,6 +26,9 @@ lint: sync check-submission-wordcount
 
 bench: sync
 	uv run python -m bondengine.cli bench
+
+validate: sync
+	uv run python bench/validation_report.py
 
 api: sync
 	uv run uvicorn bondengine.api.app:app --reload

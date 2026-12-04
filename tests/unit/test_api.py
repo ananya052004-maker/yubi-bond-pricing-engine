@@ -180,3 +180,36 @@ def test_zspread_endpoint_rejects_single_point_curve_with_400() -> None:
     )
     assert response.status_code == 400
     assert "at least 2 points" in response.json()["detail"]
+
+
+def test_risk_scenarios_endpoint_default_shocks() -> None:
+    response = client.post(
+        "/risk/scenarios",
+        json={
+            "term_sheet": _term_sheet(),
+            "settlement_date": "2024-06-01",
+            "base_yield": "0.085",
+        },
+    )
+    assert response.status_code == 200
+    scenarios = response.json()["scenarios"]
+    assert len(scenarios) == 7  # the default shock list
+    zero_shock = next(s for s in scenarios if float(s["yield_shock_bps"]) == 0)
+    assert abs(float(zero_shock["yield_rate"]) - 0.085) < 1e-9
+    prices = [float(s["clean_price"]) for s in scenarios]
+    assert prices == sorted(prices, reverse=True)  # price falls as yield rises
+
+
+def test_risk_scenarios_endpoint_custom_shocks() -> None:
+    response = client.post(
+        "/risk/scenarios",
+        json={
+            "term_sheet": _term_sheet(),
+            "settlement_date": "2024-06-01",
+            "base_yield": "0.08",
+            "shocks_bps": ["-25", "0", "25"],
+        },
+    )
+    assert response.status_code == 200
+    scenarios = response.json()["scenarios"]
+    assert len(scenarios) == 3
