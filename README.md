@@ -8,6 +8,17 @@ the engine returns clean/dirty price, accrued interest, a yield solved from
 price, risk measures (duration, convexity, PV01), and a full per-cash-flow
 explanation of how the price was built.
 
+## Live showcase
+
+An interactive, non-graded walkthrough of this engine &mdash; architecture,
+a live calculator with a day-count convention picker, an upload-your-own-bonds
+panel, and a step-by-step "how this price was computed" breakdown:
+**<https://claude.ai/artifact/J6v89tme1TzexN1PcnAi6T>**
+
+This page is not part of the graded submission; see
+["Status and known limitations"](#status-and-known-limitations) below for
+what's actually in scope.
+
 ## Architecture
 
 ```mermaid
