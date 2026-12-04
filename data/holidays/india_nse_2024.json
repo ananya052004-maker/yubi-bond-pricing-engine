@@ -1,0 +1,12 @@
+{
+  "_source": "SAMPLE/PLACEHOLDER - not the official NSE trading holiday list. TODO-VERIFY against the NSE circular for this year before relying on this for real settlement.",
+  "calendar": "india_nse",
+  "year": 2024,
+  "weekend": [5, 6],
+  "holidays": [
+    {"date": "2024-01-26", "description": "Republic Day"},
+    {"date": "2024-08-15", "description": "Independence Day"},
+    {"date": "2024-10-02", "description": "Gandhi Jayanti"},
+    {"date": "2024-12-25", "description": "Christmas Day"}
+  ]
+}

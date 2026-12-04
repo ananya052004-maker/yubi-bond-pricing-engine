@@ -1,0 +1,83 @@
+[
+  {
+    "name": "ABC Finance 8.00% 2027",
+    "term_sheet": {
+      "face_value": "100",
+      "coupon_rate": "0.08",
+      "frequency": 2,
+      "issue_date": "2024-01-15",
+      "maturity_date": "2027-01-15",
+      "day_count": "ACT_ACT_INDIA",
+      "business_day_convention": "MODIFIED_FOLLOWING",
+      "calendar_name": "india_nse"
+    },
+    "settlement_date": "2024-06-01",
+    "yield_rate": "0.0850",
+    "yield_convention": "periodic"
+  },
+  {
+    "name": "XYZ Infra 6.50% 2034",
+    "term_sheet": {
+      "face_value": "100",
+      "coupon_rate": "0.065",
+      "frequency": 2,
+      "issue_date": "2022-06-01",
+      "maturity_date": "2034-06-01",
+      "day_count": "ACT_ACT_INDIA",
+      "business_day_convention": "MODIFIED_FOLLOWING",
+      "calendar_name": "india_nse"
+    },
+    "settlement_date": "2024-12-01",
+    "yield_rate": "0.0720",
+    "yield_convention": "periodic"
+  },
+  {
+    "name": "Quarterly NBFC 10.00% 2026",
+    "term_sheet": {
+      "face_value": "100",
+      "coupon_rate": "0.10",
+      "frequency": 4,
+      "issue_date": "2023-03-01",
+      "maturity_date": "2026-03-01",
+      "day_count": "ACT_ACT_INDIA",
+      "business_day_convention": "MODIFIED_FOLLOWING",
+      "calendar_name": "india_nse"
+    },
+    "settlement_date": "2024-09-15",
+    "yield_rate": "0.0950",
+    "yield_convention": "periodic"
+  },
+  {
+    "name": "Zero Coupon Discount Note 2029",
+    "term_sheet": {
+      "face_value": "100",
+      "coupon_rate": "0",
+      "frequency": 2,
+      "issue_date": "2024-01-01",
+      "maturity_date": "2029-01-01",
+      "day_count": "ACT_ACT_INDIA",
+      "business_day_convention": "MODIFIED_FOLLOWING",
+      "calendar_name": "india_nse"
+    },
+    "settlement_date": "2024-01-01",
+    "yield_rate": "0.0750",
+    "yield_convention": "periodic"
+  },
+  {
+    "name": "Odd First Coupon Bond 2028",
+    "term_sheet": {
+      "face_value": "100",
+      "coupon_rate": "0.075",
+      "frequency": 2,
+      "issue_date": "2024-02-10",
+      "maturity_date": "2028-02-10",
+      "day_count": "ACT_ACT_INDIA",
+      "business_day_convention": "MODIFIED_FOLLOWING",
+      "calendar_name": "india_nse",
+      "front_stub": "short"
+    },
+    "settlement_date": "2024-02-10",
+    "yield_rate": "0.0800",
+    "yield_convention": "periodic"
+  }
+]

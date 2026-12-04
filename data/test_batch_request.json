@@ -1,0 +1,77 @@
+{
+  "items": [
+    {
+      "term_sheet": {
+        "face_value": "100",
+        "coupon_rate": "0.08",
+        "frequency": 2,
+        "issue_date": "2023-04-01",
+        "maturity_date": "2028-04-01",
+        "day_count": "ACT_ACT_INDIA"
+      },
+      "settlement_date": "2024-11-15",
+      "yield_rate": "0.0810"
+    },
+    {
+      "term_sheet": {
+        "face_value": "100",
+        "coupon_rate": "0.095",
+        "frequency": 2,
+        "issue_date": "2021-01-15",
+        "maturity_date": "2031-01-15",
+        "day_count": "ACT_ACT_INDIA"
+      },
+      "settlement_date": "2024-11-15",
+      "yield_rate": "0.0650"
+    },
+    {
+      "term_sheet": {
+        "face_value": "100",
+        "coupon_rate": "0.06",
+        "frequency": 2,
+        "issue_date": "2022-09-01",
+        "maturity_date": "2027-09-01",
+        "day_count": "ACT_ACT_INDIA"
+      },
+      "settlement_date": "2024-11-15",
+      "yield_rate": "0.1100"
+    },
+    {
+      "term_sheet": {
+        "face_value": "100",
+        "coupon_rate": "0.105",
+        "frequency": 4,
+        "issue_date": "2023-06-15",
+        "maturity_date": "2026-06-15",
+        "day_count": "ACT_ACT_INDIA"
+      },
+      "settlement_date": "2024-11-15",
+      "yield_rate": "0.1000"
+    },
+    {
+      "term_sheet": {
+        "face_value": "100",
+        "coupon_rate": "0",
+        "frequency": 2,
+        "issue_date": "2023-01-01",
+        "maturity_date": "2028-01-01",
+        "day_count": "ACT_ACT_INDIA"
+      },
+      "settlement_date": "2024-11-15",
+      "yield_rate": "0.0780"
+    },
+    {
+      "term_sheet": {
+        "face_value": "100",
+        "coupon_rate": "0.072",
+        "frequency": 12,
+        "issue_date": "2022-03-01",
+        "maturity_date": "2029-03-01",
+        "day_count": "ACT_ACT_INDIA"
+      },
+      "settlement_date": "2024-11-15",
+      "yield_rate": "0.0760"
+    }
+  ],
+  "yield_convention": "periodic"
+}

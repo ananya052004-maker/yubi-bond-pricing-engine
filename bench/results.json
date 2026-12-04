@@ -1,0 +1,32 @@
+{
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "processor": "arm",
+    "python_version": "3.12.12",
+    "numpy_version": "2.5.5",
+    "cpu_count": "10"
+  },
+  "single_bond_latency_reference_engine": {
+    "p50_us": 453.4579929895699,
+    "p95_us": 478.74997835606337,
+    "p99_us": 524.4999774731696,
+    "repetitions": 2000
+  },
+  "batch_throughput_numpy_engine": [
+    {
+      "n_bonds": 1000,
+      "seconds": 0.0019960000063292682,
+      "bonds_per_second": 501002.00241935067
+    },
+    {
+      "n_bonds": 10000,
+      "seconds": 0.024177624960429966,
+      "bonds_per_second": 413605.5553995227
+    },
+    {
+      "n_bonds": 100000,
+      "seconds": 0.3511543329805136,
+      "bonds_per_second": 284775.07069676183
+    }
+  ]
+}

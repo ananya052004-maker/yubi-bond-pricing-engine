@@ -1,0 +1,48 @@
+[project]
+name = "bondengine"
+version = "0.1.0"
+description = "Deterministic, high-precision bond pricing engine for Indian corporate bonds"
+authors = [
+    { name = "Ananya Jain", email = "ananya678jain@gmail.com" }
+]
+requires-python = "==3.12.12"
+dependencies = [
+    "fastapi==0.165.1",
+    "numpy==2.5.5",
+    "pydantic==2.14.4",
+    "uvicorn[standard]==0.55.0",
+]
+
+[project.scripts]
+bondengine = "bondengine:main"
+
+[build-system]
+requires = ["uv_build>=0.9.5,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "hypothesis==6.170.27",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-benchmark==5.3.1",
+    "quantlib==1.44",
+    "ruff==0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
