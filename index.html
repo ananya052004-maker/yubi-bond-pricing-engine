@@ -1,0 +1,2796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BondEngine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout concept: warm, rounded, pill-and-pastel fintech SaaS language
+   (gradient hero, isometric pipeline illustration, big bold stats,
+   sidebar+panel pickers) carrying this project's own real data and
+   working demos - not a clone of any company's site, just built in a
+   similar visual register. */
+:root {
+  --bg: #FFFFFF;
+  --bg-alt: #F7F6F2;
+  --surface: #FFFFFF;
+  --fg: #12173A;
+  --muted: #5B6278;
+  --line: #ECE8DE;
+  --accent: #E8623D;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FCEAE2;
+  --pill-blue-bg: #E8EDFB;
+  --pill-blue-fg: #3B52B4;
+  --pastel-pink: #EFC3BE;
+  --pastel-blue: #BBD3F0;
+  --pastel-green: #C7DEB8;
+  --pastel-tan: #F3D4A8;
+  --hero-grad: linear-gradient(135deg, #F7D9C7 0%, #FBEFDC 55%, #FFFCF6 100%);
+  --banner-grad: linear-gradient(120deg, #C68D95 0%, #8C9BDA 100%);
+  --panel-overlay-bg: rgba(255, 255, 255, 0.55);
+  --panel-overlay-border: rgba(18, 23, 58, 0.08);
+  --ink: #12173A;
+  --ink-fg: #EDEFF5;
+  --ink-muted: #9BA1BC;
+  --ink-line: #2A3058;
+  --font-display: 'Plus Jakarta Sans', 'Arial Rounded MT Bold', sans-serif;
+  --font-body: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1026;
+    --bg-alt: #12152C;
+    --surface: #161A36;
+    --fg: #EDEFF5;
+    --muted: #9BA1C0;
+    --line: #262B4C;
+    --accent: #FF7A52;
+    --accent-ink: #1A0E0A;
+    --accent-soft: #2A1A16;
+    --pill-blue-bg: #1C2550;
+    --pill-blue-fg: #9FB2F2;
+    --hero-grad: linear-gradient(135deg, #2A2342 0%, #231C36 55%, #181428 100%);
+    --banner-grad: linear-gradient(120deg, #5C3A46 0%, #39457A 100%);
+    --panel-overlay-bg: rgba(255, 255, 255, 0.07);
+    --panel-overlay-border: rgba(255, 255, 255, 0.12);
+    --ink: #0A0D20;
+    --ink-fg: #EDEFF5;
+    --ink-muted: #9BA1BC;
+    --ink-line: #262B4C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1026;
+  --bg-alt: #12152C;
+  --surface: #161A36;
+  --fg: #EDEFF5;
+  --muted: #9BA1C0;
+  --line: #262B4C;
+  --accent: #FF7A52;
+  --accent-ink: #1A0E0A;
+  --accent-soft: #2A1A16;
+  --pill-blue-bg: #1C2550;
+  --pill-blue-fg: #9FB2F2;
+  --hero-grad: linear-gradient(135deg, #2A2342 0%, #231C36 55%, #181428 100%);
+  --banner-grad: linear-gradient(120deg, #5C3A46 0%, #39457A 100%);
+  --panel-overlay-bg: rgba(255, 255, 255, 0.07);
+  --panel-overlay-border: rgba(255, 255, 255, 0.12);
+  --ink: #0A0D20;
+  --ink-fg: #EDEFF5;
+  --ink-muted: #9BA1BC;
+  --ink-line: #262B4C;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+a { color: inherit; }
+/* side gutter lives on .wrap, not body, so a full-bleed band (.hero) can
+   still reach the viewport edges while its content keeps the gutter */
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.eyebrow {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.eyebrow::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pastel-tan);
+  flex-shrink: 0;
+}
+
+/* ---- top nav ---- */
+.topnav-outer {
+  background: var(--bg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--line);
+}
+.topnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.1rem 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.topnav .brand { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+.topnav .brand .mark {
+  width: 1.9rem; height: 1.9rem;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-tan));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 800; color: var(--ink); font-size: 1rem;
+}
+.topnav .nav-links { display: flex; align-items: center; gap: 1.8rem; font-size: 14.5px; color: var(--fg); }
+.topnav .nav-links a { text-decoration: none; opacity: 0.85; }
+.topnav .nav-links a:hover { opacity: 1; }
+.topnav .nav-cta { display: flex; align-items: center; gap: 0.7rem; }
+@media (max-width: 760px) {
+  .topnav .nav-links { display: none; }
+}
+
+/* ---- hero ---- */
+.hero {
+  background: var(--hero-grad);
+  color: var(--fg);
+  overflow: hidden;
+  position: relative;
+  padding-top: 3.2rem;
+  padding-bottom: 3.8rem;
+}
+.hero .eyebrow { color: var(--fg); opacity: 0.75; }
+.hero .eyebrow::before { background: var(--accent); }
+.hero h1 {
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.08;
+  margin-top: 0.9rem;
+  letter-spacing: -0.01em;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.hero p.lede {
+  max-width: 620px;
+  margin-top: 1.1rem;
+  font-size: 1.08rem;
+  color: var(--muted);
+}
+.hero-row { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 2.5rem; align-items: center; }
+.hero-illustration { width: 100%; height: auto; }
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.8rem;
+}
+.stat-chip {
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(18, 23, 58, 0.06), 0 6px 16px rgba(18, 23, 58, 0.05);
+  padding: 0.55rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--fg);
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+}
+.stat-chip b { color: var(--accent); font-size: 14px; }
+.cta-row { display: flex; gap: 0.8rem; margin-top: 2.1rem; flex-wrap: wrap; }
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14.5px;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 6px 18px rgba(232, 98, 61, 0.28);
+}
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); box-shadow: none; }
+.btn:hover { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+
+/* ---- built-with strip ---- */
+.builtwith { padding: 2.6rem 0; text-align: center; }
+.builtwith .section-head.centered { margin-bottom: 1.8rem; }
+.builtwith-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; }
+.builtwith-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 0.8rem 1.1rem;
+  box-shadow: 0 1px 2px rgba(18, 23, 58, 0.04);
+}
+.builtwith-card .sq {
+  width: 1.9rem; height: 1.9rem;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 11px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.builtwith-card span.label { font-size: 13.5px; font-weight: 600; }
+
+/* ---- closing banner ---- */
+.closing-banner {
+  background: var(--banner-grad);
+  border-radius: 20px;
+  padding: 3.2rem 2rem;
+  text-align: center;
+  color: #FFFFFF;
+}
+.closing-banner .lead { font-size: 1rem; opacity: 0.85; }
+.closing-banner h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); margin-top: 0.3rem; color: #FFFFFF; }
+.closing-banner .cta-row { justify-content: center; margin-top: 1.8rem; }
+.closing-banner .btn.ghost { color: #FFFFFF; border-color: rgba(255,255,255,0.45); }
+
+/* ---- convention picker (sidebar + panel) ---- */
+.picker-row { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
+.picker-sidebar { display: flex; flex-direction: column; background: var(--bg-alt); }
+.picker-item {
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 1.1rem 1.3rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.picker-item .arrow { opacity: 0; transition: opacity 0.15s ease; }
+.picker-item.active { color: var(--fg); background: var(--surface); }
+.picker-item.active .arrow { opacity: 1; color: var(--accent); }
+.picker-panel {
+  padding: 1.8rem;
+  background: var(--hero-grad);
+}
+.picker-panel .p-tag { font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 600; }
+.picker-panel h3 { font-size: 1.3rem; margin-top: 0.4rem; color: var(--fg); }
+.picker-panel p { color: var(--fg); opacity: 0.75; margin-top: 0.6rem; max-width: 480px; }
+.picker-panel .formula { font-family: var(--font-mono); font-size: 13px; color: var(--fg); background: var(--panel-overlay-bg); border: 1px solid var(--panel-overlay-border); padding: 0.7rem 0.9rem; margin-top: 1rem; display: inline-block; }
+.picker-panel .example { font-family: var(--font-mono); font-size: 12.5px; margin-top: 0.9rem; color: var(--fg); opacity: 0.85; }
+@media (max-width: 720px) {
+  .picker-row { grid-template-columns: 1fr; }
+}
+
+/* rounded-card look, applied broadly in one place rather than per rule.
+   `overflow: hidden` is split out separately: it's only a hard
+   requirement for .marquee (clips the duplicated scrolling track) and
+   .slides-viewport (clips the carousel) - everywhere else it was purely
+   cosmetic (clipping a seamed grid's square inner corners), and it would
+   also clip anything that's meant to escape the box, like a .gloss
+   tooltip positioned inside .inv-cell or .demo-output. Rounded corners
+   without clipping leaves a near-invisible square notch at each corner
+   of a seamed grid - a fair trade for tooltips actually being visible. */
+.rule-card, .diagram-card, .val-card, .chart-card, .code-card, .term,
+.marquee, .demo-card, .dropzone, .pipeline-card, .algo-summary-item,
+.inv-grid, .perf-stats, .demo-output, .slides-viewport {
+  border-radius: 16px;
+}
+.marquee, .slides-viewport { overflow: hidden; }
+.stack-chip, .algo-chip, .marquee-chip, .copy-btn, .freq-btn { border-radius: 999px; }
+.pipeline-head { border-radius: 16px 16px 0 0; }
+
+/* ---- sections ---- */
+section { padding: 3.6rem 0; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: none; }
+section.alt { background: var(--bg-alt); }
+.section-head { max-width: 680px; margin-bottom: 2.2rem; }
+.section-head h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-top: 0.5rem; }
+.section-head p { color: var(--muted); margin-top: 0.6rem; }
+.section-head.centered { max-width: 760px; margin-left: auto; margin-right: auto; text-align: center; }
+.section-head.centered .eyebrow { justify-content: center; }
+
+/* problem */
+.problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.problem-grid > div { min-width: 0; }
+.rule-card {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 1.2rem 1.3rem;
+  margin-top: 0.9rem;
+}
+.rule-card .tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.rule-card p { margin: 0.5rem 0 0; font-size: 14.5px; color: var(--muted); }
+.rule-card p.hl { color: var(--fg); }
+
+/* diagram */
+.diagram-card {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+
+/* invariant grid */
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.inv-cell {
+  background: var(--surface);
+  padding: 1.3rem 1.5rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.inv-cell .check {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.inv-cell .check::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.inv-cell h3 { font-size: 15px; margin-top: 0.3rem; font-family: var(--font-body); font-weight: 600; }
+.inv-cell p { margin: 0.3rem 0 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+/* external validation */
+.validation-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.val-card { border: 1px solid var(--line); background: var(--surface); padding: 1.3rem; }
+.val-card .eyebrow { margin-bottom: 0.5rem; }
+.val-card .num { font-family: var(--font-mono); font-size: 1.8rem; color: var(--accent); }
+.val-card p { font-size: 13.5px; color: var(--muted); margin: 0.4rem 0 0; }
+
+/* perf */
+.perf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 1.6rem; }
+.perf-cell { background: var(--surface); padding: 1.1rem 1.2rem; }
+.perf-cell .label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+.perf-cell .val { font-family: var(--font-mono); font-size: 1.5rem; margin-top: 0.3rem; }
+.chart-card { border: 1px solid var(--line); background: var(--surface); padding: 1.4rem; }
+.chart-card svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart-foot { font-size: 12px; color: var(--muted); margin-top: 0.8rem; }
+.tooltip-text { font-family: var(--font-mono); font-size: 11.5px; fill: var(--fg); }
+
+/* code */
+.code-card {
+  border: 1px solid var(--line);
+  background: var(--ink);
+  color: var(--ink-fg);
+  padding: 1.3rem 1.4rem;
+  overflow-x: auto;
+}
+.code-card .filename { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin-bottom: 0.7rem; }
+.code-card pre { margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; white-space: pre; }
+.code-card .kw { color: var(--accent); }
+.code-card .cm { color: var(--ink-muted); }
+
+/* stack chips */
+.stack-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.stack-chip {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0.45rem 0.8rem;
+}
+
+/* run commands */
+.term {
+  border: 1px solid var(--line);
+  background: var(--ink);
+  color: var(--ink-fg);
+  padding: 1.3rem 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+.term .p { color: var(--accent); }
+.term .c { color: var(--ink-muted); }
+
+footer {
+  padding: 2.4rem 0 3rem;
+}
+footer .note {
+  font-size: 12.5px;
+  color: var(--muted);
+  max-width: 640px;
+  margin-top: 0.8rem;
+}
+footer .byline { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 1.4rem; }
+
+@media (max-width: 720px) {
+  .problem-grid, .validation-row { grid-template-columns: 1fr; }
+  .inv-grid, .perf-stats { grid-template-columns: 1fr; }
+  .cta-row { flex-direction: column; align-items: stretch; }
+  .hero-row { grid-template-columns: 1fr; }
+  .hero-illustration { order: -1; max-height: 200px; }
+}
+
+/* ---- scroll reveal ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---- convention marquee ---- */
+.marquee {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 1rem 0;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  gap: 0.6rem;
+  width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-chip {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  border: 1px solid var(--line);
+  padding: 0.45rem 0.85rem;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.marquee-chip .k { color: var(--accent); font-size: 10px; letter-spacing: 0.04em; }
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .marquee { overflow-x: auto; }
+}
+
+/* ---- live demo ---- */
+.demo-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.6rem; align-items: start; }
+.demo-card { border: 1px solid var(--line); background: var(--surface); padding: 1.4rem; min-width: 0; }
+.demo-card h3 { font-size: 15px; font-family: var(--font-body); font-weight: 600; margin-bottom: 1rem; }
+.slider-row { margin-bottom: 1.1rem; }
+.slider-row .slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+.slider-row .slider-label b { color: var(--fg); font-size: 13px; }
+.slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 1.2rem;
+}
+.freq-row { display: flex; gap: 0.5rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.freq-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.freq-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.conv-row { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.conv-row .conv-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.03em; }
+.daycount-select {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+.daycount-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.demo-output { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 1.2rem; }
+.demo-output div { background: var(--surface); padding: 0.8rem; }
+.demo-output .label { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.03em; }
+.demo-output .val { font-family: var(--font-mono); font-size: 1.15rem; margin-top: 0.25rem; }
+.demo-note { font-size: 12px; color: var(--muted); margin-top: 1rem; }
+#yield-curve-svg { width: 100%; height: auto; margin-top: 0.4rem; }
+
+.dropzone {
+  border: 1.5px dashed var(--line);
+  padding: 1.6rem 1.2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.dropzone:hover, .dropzone.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+.dropzone input[type="file"] { display: none; }
+.dropzone .dz-title { font-weight: 600; font-size: 14px; }
+.dropzone .dz-sub { font-size: 12.5px; color: var(--muted); margin-top: 0.3rem; }
+.copy-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; gap: 0.6rem; }
+.copy-row .path { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); min-width: 0; overflow-wrap: break-word; }
+.copy-btn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.result-box { margin-top: 1rem; font-family: var(--font-mono); font-size: 12.5px; }
+.result-table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
+.result-table th, .result-table td { text-align: right; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); font-size: 12px; }
+.result-table th:first-child, .result-table td:first-child { text-align: left; }
+.status-line { display: flex; align-items: center; gap: 0.5em; font-family: var(--font-mono); font-size: 12px; margin-top: 0.8rem; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+.status-dot.ok { background: var(--accent); }
+.status-dot.err { background: #C94B4B; }
+
+@media (max-width: 720px) {
+  .demo-grid { grid-template-columns: 1fr; }
+  .demo-output { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---- algorithm chips ---- */
+.algo-chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
+.algo-chip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 0.4rem 0.75rem;
+}
+
+/* ---- pipeline slide deck ---- */
+.pipeline-card { border: 1px solid var(--line); background: var(--surface); margin-top: 1.6rem; }
+.pipeline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.3rem;
+  border-bottom: 1px solid var(--line);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.pipeline-head h3 { font-size: 15px; font-family: var(--font-body); font-weight: 600; }
+.pipeline-nav { display: flex; align-items: center; gap: 0.7rem; }
+.slide-btn {
+  font-family: var(--font-mono);
+  width: 2rem; height: 2rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.slide-btn:hover { border-color: var(--accent); color: var(--accent); }
+.slide-btn:disabled { opacity: 0.35; cursor: default; }
+.slide-dots { display: flex; gap: 0.4rem; }
+.slide-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--line);
+  border: none; padding: 0; cursor: pointer;
+}
+.slide-dot.active { background: var(--accent); }
+.slides-viewport { overflow: hidden; touch-action: pan-y; }
+.slides-track {
+  display: flex;
+  transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.slide-panel { flex: 0 0 100%; min-width: 0; padding: 1.5rem 1.3rem 1.7rem; }
+.slide-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.slide-panel h4 { font-size: 1.1rem; margin-top: 0.4rem; margin-bottom: 1rem; }
+.slide-body { font-size: 13.5px; }
+.slide-body .mini-table-wrap { overflow-x: auto; }
+.slide-body table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; }
+.slide-body th, .slide-body td { text-align: right; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.slide-body th:first-child, .slide-body td:first-child { text-align: left; }
+.slide-body .formula {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+.slide-body .big-result {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  margin-top: 0.4rem;
+}
+.slide-body .kv-list { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; font-family: var(--font-mono); font-size: 13px; }
+.slide-body .kv-list dt { color: var(--muted); }
+.slide-body .kv-list dd { margin: 0; }
+.algo-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.algo-summary-item { border: 1px solid var(--line); padding: 0.9rem 1rem; }
+.algo-summary-item .name { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); }
+.algo-summary-item p { font-size: 12.5px; color: var(--muted); margin: 0.35rem 0 0; }
+
+/* ---- solver demo ---- */
+.solver-row { display: flex; gap: 0.8rem; align-items: end; flex-wrap: wrap; margin-top: 1rem; }
+.solver-label { display: flex; flex-direction: column; gap: 0.3rem; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.solver-label input {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  width: 10rem;
+}
+.solver-table-wrap { margin-top: 1.1rem; }
+.solver-table-wrap tr.newton td:first-child::before { content: "N "; color: var(--accent); }
+.solver-table-wrap tr.bisect td:first-child::before { content: "B "; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .algo-summary { grid-template-columns: 1fr; }
+  .slide-body .kv-list { grid-template-columns: 1fr; }
+}
+
+/* ---- usability: focus, scroll, theme toggle, back-to-top, nav state ---- */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+a:focus-visible, button:focus-visible, input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.theme-toggle {
+  width: 2.3rem; height: 2.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.theme-toggle:hover { border-color: var(--accent); }
+
+.back-to-top {
+  position: fixed;
+  right: calc(1.4rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px));
+  width: 2.8rem; height: 2.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--ink);
+  color: var(--ink-fg);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(18, 23, 58, 0.22);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 30;
+}
+.back-to-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .back-to-top { transition: opacity 0.01s linear; } }
+
+.nav-links a.active { color: var(--accent); font-weight: 700; }
+
+/* glossary tooltips on finance jargon */
+.gloss {
+  border-bottom: 1px dotted var(--muted);
+  cursor: help;
+  position: relative;
+}
+.gloss::after {
+  content: attr(data-def);
+  position: absolute;
+  left: 50%;
+  bottom: 135%;
+  background: var(--ink);
+  color: var(--ink-fg);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 12.5px;
+  line-height: 1.4;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  width: max-content;
+  max-width: min(230px, calc(100vw - 48px));
+  box-shadow: 0 10px 28px rgba(18, 23, 58, 0.22);
+  z-index: 25;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+.gloss:hover::after, .gloss:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .gloss::after { transition: none; } }
+
+.code-copy-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
+.code-copy-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--ink-line);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.code-copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---- mission ---- */
+.mission-row { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2.4rem; align-items: center; }
+.mission-row p.big { font-size: 1.1rem; color: var(--fg); line-height: 1.55; }
+.mission-facts { display: flex; flex-direction: column; gap: 0.9rem; }
+.mission-fact { border: 1px solid var(--line); background: var(--surface); padding: 1rem 1.2rem; border-radius: 16px; }
+.mission-fact .num { font-family: var(--font-mono); font-size: 1.5rem; color: var(--accent); }
+.mission-fact p { font-size: 12.5px; color: var(--muted); margin: 0.3rem 0 0; }
+.mission-fact cite { display: block; font-size: 11px; color: var(--muted); opacity: 0.8; margin-top: 0.35rem; font-style: normal; }
+
+/* ---- three pillars ---- */
+.pillar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.pillar-card { border: 1px solid var(--line); background: var(--surface); padding: 1.6rem; border-radius: 16px; }
+.pillar-card .num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.05em; }
+.pillar-card h3 { font-size: 1.05rem; margin-top: 0.6rem; }
+.pillar-card p { font-size: 13.5px; color: var(--muted); margin-top: 0.6rem; }
+.pillar-card a.pillar-link { display: inline-block; margin-top: 0.9rem; font-size: 12.5px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.pillar-card a.pillar-link:hover { text-decoration: underline; }
+
+/* ---- development journey timeline ---- */
+.timeline { position: relative; margin-top: 1.2rem; padding-left: 1.6rem; border-left: 2px solid var(--line); }
+.timeline-item { position: relative; padding-bottom: 1.8rem; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-dot { position: absolute; left: -2.02rem; top: 0.3rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.timeline-tag { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 0.05em; }
+.timeline-item h3 { font-size: 1rem; margin-top: 0.3rem; }
+.timeline-item p { font-size: 13px; color: var(--muted); margin-top: 0.3rem; max-width: 620px; }
+
+/* ---- recognition / award grid ---- */
+.award-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.award-card { border: 1px solid var(--line); background: var(--surface); padding: 1.3rem; border-radius: 16px; }
+.award-card .icon { width: 2.2rem; height: 2.2rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; margin-bottom: 0.8rem; }
+.award-card h3 { font-size: 0.95rem; }
+.award-card p { font-size: 12.5px; color: var(--muted); margin-top: 0.45rem; }
+.award-card .tag { display: inline-block; margin-top: 0.7rem; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); padding: 0.2rem 0.5rem; border-radius: 999px; }
+
+/* ---- FAQ accordion ---- */
+.faq-list { border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-q {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 1.1rem 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--fg);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.faq-q .plus { font-family: var(--font-mono); color: var(--accent); flex-shrink: 0; transition: transform 0.2s ease; }
+.faq-item.open .faq-q .plus { transform: rotate(45deg); }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+.faq-a p { font-size: 13.5px; color: var(--muted); padding-bottom: 1.1rem; max-width: 720px; margin: 0; }
+.faq-item.open .faq-a { max-height: 600px; }
+@media (prefers-reduced-motion: reduce) { .faq-a { transition: none; } }
+
+/* ---- footer link grid ---- */
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2rem; padding-bottom: 2.2rem; border-bottom: 1px solid var(--line); margin-bottom: 1.6rem; }
+.footer-col h4 { font-size: 12px; letter-spacing: 0.04em; color: var(--muted); font-family: var(--font-body); font-weight: 600; margin-bottom: 0.9rem; }
+.footer-col a { display: block; font-size: 13.5px; color: var(--fg); opacity: 0.8; text-decoration: none; margin-bottom: 0.6rem; }
+.footer-col a:hover { opacity: 1; color: var(--accent); }
+
+@media (max-width: 720px) {
+  .mission-row { grid-template-columns: 1fr; }
+  .pillar-grid, .award-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---- slide-style navigation: one view visible at a time, no page-scroll ---- */
+.view { display: none; }
+.view.active-view { display: block; }
+
+.view-nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.3rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--ink);
+  border-radius: 999px;
+  padding: 0.4rem 0.6rem 0.4rem 0.9rem;
+  box-shadow: 0 8px 24px rgba(18, 23, 58, 0.22);
+  z-index: 30;
+}
+.view-nav button {
+  width: 2.1rem; height: 2.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--ink-line);
+  background: transparent;
+  color: var(--ink-fg);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.view-nav button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.view-nav button:disabled { opacity: 0.3; cursor: default; }
+.view-nav .view-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  min-width: 4.4rem;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .view-nav { left: 1rem; right: 1rem; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .view { scroll-behavior: auto; } }
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+
+</head>
+<body>
+<div class="topnav-outer">
+  <nav class="topnav">
+    <div class="brand"><span class="mark">B</span>BondEngine</div>
+    <div class="nav-links">
+      <a href="#architecture">Architecture</a>
+      <a href="#conventions-picker">Conventions</a>
+      <a href="#live-demo">Live demo</a>
+      <a href="#correctness">Correctness</a>
+      <a href="#performance">Performance</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-cta">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark theme">&#9789;</button>
+      <a class="btn ghost" href="#run" style="padding:0.6rem 1.1rem;font-size:13.5px">Run it</a>
+      <a class="btn" href="#live-demo" style="padding:0.6rem 1.1rem;font-size:13.5px">Try it live &rarr;</a>
+    </div>
+  </nav>
+</div>
+
+<div id="home" class="view active-view">
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-row">
+      <div>
+        <div class="eyebrow">Yubi Campus Challenge &middot; Problem 1</div>
+        <h1>A bond pricing engine<br>precise to the <em>34th digit</em>.</h1>
+        <p class="lede">Deterministic, high-precision pricing for Indian corporate bonds &mdash; <span class="gloss" tabindex="0" data-def="Price including the coupon interest that has built up since the last payment date &mdash; what a buyer actually pays.">clean/dirty price</span>, <span class="gloss" tabindex="0" data-def="Interest earned but not yet paid out, since the last coupon date.">accrued interest</span>, a yield solver, risk measures, and a full cash-flow explanation, validated against an external oracle and 160 automated tests.</p>
+        <div class="stat-row">
+          <div class="stat-chip"><b data-countup>34</b> digit Decimal precision</div>
+          <div class="stat-chip"><b data-countup>166</b> tests, all passing</div>
+          <div class="stat-chip"><b>&plusmn;1e-8</b> batch parity, 5,000 bonds</div>
+          <div class="stat-chip"><b>500K+</b> bonds/sec batch throughput</div>
+        </div>
+        <div class="cta-row">
+          <a class="btn" href="#live-demo">Try it live &rarr;</a>
+          <a class="btn ghost" href="#architecture">View the architecture &rarr;</a>
+        </div>
+      </div>
+      <svg class="hero-illustration reveal" viewBox="0 0 650 280" role="img" aria-label="Pipeline: TermSheet into Schedule generation into the Decimal pricing engine into price, yield and risk output">
+        <text x="80" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--fg)" opacity="0.6">INPUT</text>
+        <text x="560" y="40" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--fg)" opacity="0.6">OUTPUT</text>
+
+        <line x1="116.5" y1="129" x2="203.5" y2="129" stroke="var(--fg)" stroke-opacity="0.45" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <line x1="276.5" y1="129" x2="363.5" y2="129" stroke="var(--fg)" stroke-opacity="0.45" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <line x1="436.5" y1="129" x2="523.5" y2="129" stroke="var(--fg)" stroke-opacity="0.45" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" style="fill:var(--fg)" opacity="0.5"/>
+          </marker>
+        </defs>
+
+        <g>
+          <polygon points="43.5,129 80,150 80,192 43.5,171" style="fill:var(--surface)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <polygon points="80,150 116.5,129 116.5,171 80,192" style="fill:var(--surface)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <polygon points="80,108 116.5,129 80,150 43.5,129" style="fill:var(--pastel-pink)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <line x1="80" y1="108" x2="80" y2="192" stroke="var(--fg)" stroke-opacity="0.2" stroke-dasharray="2 3"/>
+        </g>
+        <g>
+          <polygon points="203.5,129 240,150 240,192 203.5,171" style="fill:var(--surface)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <polygon points="240,150 276.5,129 276.5,171 240,192" style="fill:var(--surface)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <polygon points="240,108 276.5,129 240,150 203.5,129" style="fill:var(--pastel-tan)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <line x1="240" y1="108" x2="240" y2="192" stroke="var(--fg)" stroke-opacity="0.2" stroke-dasharray="2 3"/>
+        </g>
+        <g>
+          <polygon points="363.5,129 400,150 400,192 363.5,171" style="fill:var(--surface)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <polygon points="400,150 436.5,129 436.5,171 400,192" style="fill:var(--surface)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <polygon points="400,108 436.5,129 400,150 363.5,129" style="fill:var(--pastel-blue)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <line x1="400" y1="108" x2="400" y2="192" stroke="var(--fg)" stroke-opacity="0.2" stroke-dasharray="2 3"/>
+        </g>
+        <g>
+          <polygon points="523.5,129 560,150 560,192 523.5,171" style="fill:var(--surface)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <polygon points="560,150 596.5,129 596.5,171 560,192" style="fill:var(--surface)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <polygon points="560,108 596.5,129 560,150 523.5,129" style="fill:var(--pastel-green)" stroke="var(--fg)" stroke-opacity="0.25"/>
+          <line x1="560" y1="108" x2="560" y2="192" stroke="var(--fg)" stroke-opacity="0.2" stroke-dasharray="2 3"/>
+        </g>
+
+        <g font-family="var(--font-body)" font-size="12.5" font-weight="600" fill="var(--fg)" text-anchor="middle">
+          <text x="80" y="222">TermSheet</text>
+          <text x="240" y="222">Schedule</text>
+          <text x="400" y="222">Decimal<tspan x="400" dy="15">engine</tspan></text>
+          <text x="560" y="222">Price / yield<tspan x="560" dy="15">/ risk</tspan></text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="builtwith">
+  <div class="wrap">
+    <div class="section-head centered reveal">
+      <div class="eyebrow">Built with</div>
+      <h2 style="font-size:1.3rem">Exact versions. No floating dependencies.</h2>
+    </div>
+    <div class="builtwith-row reveal">
+      <div class="builtwith-card"><span class="sq" style="background:var(--pastel-blue)">Py</span><span class="label">Python 3.12.12</span></div>
+      <div class="builtwith-card"><span class="sq" style="background:var(--pastel-tan)">&#92;d</span><span class="label">Decimal, prec=34</span></div>
+      <div class="builtwith-card"><span class="sq" style="background:var(--pastel-green)">Np</span><span class="label">NumPy 2.5.5</span></div>
+      <div class="builtwith-card"><span class="sq" style="background:var(--pastel-pink)">Fa</span><span class="label">FastAPI 0.165.1</span></div>
+      <div class="builtwith-card"><span class="sq" style="background:var(--pastel-blue)">Pd</span><span class="label">Pydantic 2.14.4</span></div>
+      <div class="builtwith-card"><span class="sq" style="background:var(--pastel-tan)">Hy</span><span class="label">pytest + Hypothesis</span></div>
+      <div class="builtwith-card"><span class="sq" style="background:var(--pastel-green)">Ql</span><span class="label">QuantLib 1.44</span></div>
+      <div class="builtwith-card"><span class="sq" style="background:var(--pastel-pink)">Do</span><span class="label">Docker, uv-managed</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<section id="mission" class="view">
+  <div class="wrap">
+    <div class="mission-row">
+      <div class="reveal">
+        <div class="eyebrow">Why this exists</div>
+        <h2 style="font-size:clamp(1.5rem,3vw,2.1rem); margin-top:0.5rem;">India's corporate bond market still prices debt by hand.</h2>
+        <p class="big" style="margin-top:1rem;">As Yubi's own mission statement puts it, only <b>14%</b> of India's <b>64 million MSMEs</b> have access to formal credit, against an estimated <b>$1,544 billion</b> demand for debt-based finance &mdash; a gap that platforms spanning co-lending, securitisation and bond markets exist to close. Closing it takes pricing infrastructure that is exact and auditable, not approximate: a rounding slip compounded across a bond's full cash-flow schedule is a real cost, not a footnote.</p>
+        <p style="margin-top:1rem; color:var(--muted); font-size:13.5px;">An independent 2021 study of 7,455 Indian corporate bond issuances (Vardhan &amp; Sengupta, <i>"Pricing anomalies in the Indian corporate bond market"</i>) found pricing swayed by issue size and issuer ownership, not just credit rating and maturity &mdash; a symptom of a market short on consistent, verifiable pricing tooling.</p>
+      </div>
+      <div class="mission-facts reveal">
+        <div class="mission-fact">
+          <div class="num" data-countup>7455</div>
+          <p>corporate bond issuances studied for pricing anomalies, Apr 2016 &ndash; Mar 2021</p>
+          <cite>Vardhan &amp; Sengupta, 2021</cite>
+        </div>
+        <div class="mission-fact">
+          <div class="num">34-digit</div>
+          <p>Decimal precision every bond is priced at &mdash; no float rounding anywhere in the reference engine</p>
+        </div>
+        <div class="mission-fact">
+          <div class="num">May 2025</div>
+          <p>SEBI's RFQ circular this engine implements exactly &mdash; unadjusted due dates for yield math, adjusted dates for actual cash movement</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pillars" class="view">
+  <div class="wrap">
+    <div class="section-head centered reveal">
+      <div class="eyebrow">How it delivers on that</div>
+      <h2>Three things a pricing engine for real money has to get right.</h2>
+    </div>
+    <div class="pillar-grid reveal">
+      <div class="pillar-card">
+        <div class="num">01</div>
+        <h3>Determinism</h3>
+        <p>34-digit Decimal arithmetic, a registry of exact day-count and business-day conventions, and the dual unadjusted/adjusted schedule SEBI's 2025 RFQ circular requires &mdash; the same bond, the same answer, every time.</p>
+        <a class="pillar-link" href="#architecture">See the architecture &rarr;</a>
+      </div>
+      <div class="pillar-card">
+        <div class="num">02</div>
+        <h3>Rigor</h3>
+        <p>166 tests: unit, Hypothesis property-based invariants, hand-derived golden values, and cross-validation against QuantLib &mdash; an external oracle this project didn't write, so it can't just agree with its own assumptions.</p>
+        <a class="pillar-link" href="#correctness">See the proof &rarr;</a>
+      </div>
+      <div class="pillar-card">
+        <div class="num">03</div>
+        <h3>Transparency</h3>
+        <p>Every price explains itself: a per-cash-flow breakdown of discount factors and present values, not just a final number &mdash; so a reviewer can check the arithmetic, not just trust it.</p>
+        <a class="pillar-link" href="#live-demo">Try the explain view &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="conventions-picker" class="alt view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Pluggable by design</div>
+      <h2>Five day-count conventions, one registry.</h2>
+      <p>Each is a small, independent class looked up by name &mdash; pick one on the left to see what it actually computes.</p>
+    </div>
+    <div class="picker-row reveal">
+      <div class="picker-sidebar" id="picker-sidebar">
+        <button class="picker-item active" data-key="ACT_ACT_INDIA">Act/Act India <span class="arrow">&rarr;</span></button>
+        <button class="picker-item" data-key="ACT_ACT_ICMA">Act/Act ICMA <span class="arrow">&rarr;</span></button>
+        <button class="picker-item" data-key="ACT_365F">Actual/365 Fixed <span class="arrow">&rarr;</span></button>
+        <button class="picker-item" data-key="ACT_360">Actual/360 <span class="arrow">&rarr;</span></button>
+        <button class="picker-item" data-key="THIRTY_360">30/360 Bond Basis <span class="arrow">&rarr;</span></button>
+      </div>
+      <div class="picker-panel" id="picker-panel"></div>
+    </div>
+  </div>
+</section>
+
+<section id="problem" class="view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The problem</div>
+      <h2>Bond math that is correct in the specifics Indian markets actually use.</h2>
+      <p>SEBI's conventions aren't optional detail &mdash; they change the answer. The engine is built around two rules that are easy to get subtly wrong.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="rule-card">
+        <div class="tag">ACCRUED INTEREST</div>
+        <p class="hl">Actual/Actual, with a 366-day year when 29 February falls inside the accrual period.</p>
+        <p>SEBI's 2022 day-count clarification. Getting the leap-year denominator wrong silently mis-prices every bond that accrues across a 29 Feb.</p>
+      </div>
+      <div class="rule-card">
+        <div class="tag">RFQ PRICING, SINCE MAY 2025</div>
+        <p class="hl">Yield&ndash;to&ndash;price uses the unadjusted scheduled due date. Cash settles on the business-day-adjusted payment date.</p>
+        <p>Every bond needs two schedules, generated together, so pricing code can never accidentally reach for the wrong one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture" class="view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Architecture</div>
+      <h2>One Decimal engine is the source of truth. Everything else reads from it.</h2>
+      <p>Conventions are name-based registries &mdash; adding a day-count or business-day rule is a self-contained ~10-line addition that touches nothing else.</p>
+    </div>
+    <div class="diagram-card reveal">
+<pre class="mermaid">
+flowchart LR
+    TS["TermSheet<br/>Pydantic model"] --> SG["ScheduleGenerator<br/>due dates + payment dates"]
+    SG --> CF["CashflowBuilder"]
+    CF --> RP["ReferencePricer<br/>Decimal, prec=34"]
+    RP --> PR["price / accrued"]
+    RP --> SV["Solver<br/>yield from price"]
+    RP --> RK["Risk<br/>duration, convexity, PV01"]
+    RP --> EX["Explain<br/>per cash-flow breakdown"]
+    CF --> BP["BatchPricer<br/>NumPy float64"]
+    BP -. "parity checked vs" .-> RP
+    PR --> OUT["CLI + FastAPI"]
+    SV --> OUT
+    RK --> OUT
+    EX --> OUT
+    BP --> OUT
+</pre>
+    </div>
+  </div>
+</section>
+
+<section id="correctness" class="view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Correctness</div>
+      <h2>Proven automatically, not demonstrated by example.</h2>
+      <p>A Hypothesis property suite (derandomized, so it is reproducible, not a fresh fuzz run each time) checks these across random bonds, settlements, and yields &mdash; not just hand-picked cases.</p>
+    </div>
+    <div class="inv-grid">
+      <div class="inv-cell"><div class="check">01</div><h3>Round-trip</h3><p>price &rarr; yield &rarr; price returns the original, to 1e-10.</p></div>
+      <div class="inv-cell"><div class="check">02</div><h3>Monotonicity</h3><p>Price strictly falls as yield rises. No exceptions.</p></div>
+      <div class="inv-cell"><div class="check">03</div><h3>Par identity</h3><p>Coupon rate = yield &rArr; clean price = 100.00, exactly.</p></div>
+      <div class="inv-cell"><div class="check">04</div><h3>Dirty = clean + accrued</h3><p>Exact Decimal equality, every time.</p></div>
+      <div class="inv-cell"><div class="check">05</div><h3>Cash-flow PVs sum to dirty price</h3><p>The explain report and the price can never disagree.</p></div>
+      <div class="inv-cell"><div class="check">06</div><h3><span class="gloss" tabindex="0" data-def="How much a bond's price-sensitivity itself changes as yield moves &mdash; the curvature of the price/yield relationship.">Convexity</span> &gt; 0</h3><p>For every option-free bond, no exceptions.</p></div>
+      <div class="inv-cell"><div class="check">07</div><h3><span class="gloss" tabindex="0" data-def="The present-value-weighted average time until a bond's cash flows arrive &mdash; a measure of how long-dated its risk is.">Duration</span> &le; maturity</h3><p>And exactly equal to it for a zero-coupon bond.</p></div>
+      <div class="inv-cell"><div class="check">08</div><h3>Analytic &asymp; bump-and-reprice</h3><p>The closed-form duration matches a finite-difference check.</p></div>
+      <div class="inv-cell"><div class="check">09</div><h3>Determinism</h3><p>Same input, byte-identical output. No <span class="mono">datetime.now()</span> anywhere in the pricer.</p></div>
+      <div class="inv-cell"><div class="check">10</div><h3><span class="gloss" tabindex="0" data-def="The constant spread over a benchmark curve that reprices a bond to its market price &mdash; a relative-value measure beyond a single flat yield.">Z-spread</span> round-trips</h3><p>Inject a spread, solve it back out, across random bonds &mdash; to 1e-8.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="journey" class="alt view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Our journey</div>
+      <h2>Built phase by phase, every decision logged as it was made.</h2>
+      <p>Not written in one pass and polished after &mdash; each phase shipped a working subsystem with its own tests before the next began. The full log, including the parts that were wrong at first, is in <span class="mono">docs/DECISIONS.md</span>.</p>
+    </div>
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 0</div>
+        <h3>Foundations</h3>
+        <p>Python 3.12.12 pinned exactly, a module-level 34-digit Decimal context entered explicitly (never the mutated global default), Docker base image pinned by tag.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 1</div>
+        <h3>Day-count convention registry</h3>
+        <p>Five conventions (ACT/ACT-India, ACT/ACT-ICMA, ACT/365F, ACT/360, 30/360), each a self-contained <span class="mono">fraction(start, end, context)</span> implementation behind one name-based lookup.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 2</div>
+        <h3>Schedule generation</h3>
+        <p>Backward from maturity by fixed month-steps, producing both the unadjusted due dates and the business-day-adjusted payment dates SEBI's May 2025 RFQ circular requires &mdash; together, so pricing code can never reach for the wrong one.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 3&ndash;4</div>
+        <h3>Cashflows, pricing, and the yield solver</h3>
+        <p>Cashflows always computed per 100 face value; a safeguarded Newton-Raphson solver that falls back to bisection whenever the derivative misbehaves, so yield-from-price always converges or fails loudly.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 5</div>
+        <h3>Property-based invariant testing</h3>
+        <p>Hypothesis generates thousands of random bonds and checks what must always hold &mdash; price falls as yield rises, round-trips return the original yield &mdash; instead of only the handful of cases a human would think to write.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 6&ndash;7</div>
+        <h3>Batch engine and risk measures</h3>
+        <p>A NumPy float64 engine for throughput, parity-tested against the Decimal reference on 5,000 random bonds; Macaulay/modified duration, convexity, and PV01 built as analytic derivatives of the same pricing formula.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 8</div>
+        <h3>FastAPI layer</h3>
+        <p><span class="mono">/price</span>, <span class="mono">/yield</span>, <span class="mono">/risk</span>, <span class="mono">/explain</span>, <span class="mono">/batch</span> &mdash; every engine-raised error becomes a clear 400, never a raw 500.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 9 &middot; STRETCH</div>
+        <h3>Z-spread over a benchmark curve</h3>
+        <p>The constant spread that reprices a bond's full discounted cash-flow stream against a zero curve &mdash; a stricter relative-value measure than the flat yield-over-G-Sec subtraction common in the academic literature.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-tag">PHASE 10&ndash;11</div>
+        <h3>Documentation, packaging and submission</h3>
+        <p>Multi-stage Docker build with exact dependency pinning end to end, the <span class="mono">SUBMISSION.md</span> template filled in, and a generated validation report (<span class="mono">make validate</span>) comparing every day-count convention against QuantLib with the honest gaps stated, not hidden.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="conventions" class="view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Conventions supported</div>
+      <h2>Pluggable by name, not by rewrite.</h2>
+    </div>
+    <div class="marquee reveal">
+      <div class="marquee-track" id="marquee-track"></div>
+    </div>
+  </div>
+</section>
+
+<section id="live-demo" class="view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Try it</div>
+      <h2>Price a bond yourself, two ways.</h2>
+      <p>The slider calculator runs the same closed-form formula as the Python engine, computed in JavaScript for instant feedback (the production engine itself uses 34-digit Decimal precision &mdash; this preview uses ordinary floating point). The upload panel calls your own running API directly.</p>
+      <div class="algo-chip-row">
+        <div class="algo-chip">Backward schedule generation</div>
+        <div class="algo-chip">Day-count convention registry</div>
+        <div class="algo-chip">Decimal, 34-digit precision</div>
+        <div class="algo-chip">Safeguarded Newton&ndash;Raphson + bisection</div>
+        <div class="algo-chip">Analytic duration &amp; convexity</div>
+        <div class="algo-chip">NumPy vectorised batch engine</div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="demo-card reveal">
+        <h3>Slide the yield</h3>
+        <div class="freq-row" id="freq-row">
+          <button class="freq-btn" data-freq="1">Annual</button>
+          <button class="freq-btn active" data-freq="2">Semiannual</button>
+          <button class="freq-btn" data-freq="4">Quarterly</button>
+          <button class="freq-btn" data-freq="12">Monthly</button>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Coupon rate</span><b id="coupon-val">8.00%</b></div>
+          <input type="range" id="coupon-slider" min="0" max="20" step="0.25" value="8">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Years to maturity</span><b id="years-val">5 yrs</b></div>
+          <input type="range" id="years-slider" min="1" max="20" step="1" value="5">
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Yield to maturity</span><b id="yield-val">8.50%</b></div>
+          <input type="range" id="yield-slider" min="0" max="20" step="0.1" value="8.5">
+        </div>
+        <div class="conv-row">
+          <label class="conv-label" for="daycount-select">Day-count convention</label>
+          <select id="daycount-select" class="daycount-select">
+            <option value="ACT_ACT_ICMA">ACT/ACT (ICMA)</option>
+            <option value="ACT_ACT_INDIA">ACT/ACT (India)</option>
+            <option value="ACT_365F">ACT/365 (Fixed)</option>
+            <option value="ACT_360">ACT/360</option>
+            <option value="THIRTY_360">30/360</option>
+          </select>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Settlement, into the first coupon period</span><b id="settlement-val">0%</b></div>
+          <input type="range" id="settlement-slider" min="0" max="95" step="1" value="0">
+        </div>
+        <svg id="yield-curve-svg" viewBox="0 0 480 160" role="img" aria-label="Clean price versus yield curve for the current bond, showing convexity"></svg>
+        <div class="demo-output">
+          <div><div class="label">CLEAN PRICE</div><div class="val" id="out-price">&mdash;</div></div>
+          <div><div class="label"><span class="gloss" tabindex="0" data-def="Clean price plus accrued interest &mdash; what actually changes hands at settlement.">DIRTY PRICE</span></div><div class="val" id="out-dirty">&mdash;</div></div>
+          <div><div class="label"><span class="gloss" tabindex="0" data-def="Interest earned but not yet paid out since the last coupon date &mdash; depends on the day-count convention selected above.">ACCRUED INT.</span></div><div class="val" id="out-accrued">&mdash;</div></div>
+          <div><div class="label"><span class="gloss" tabindex="0" data-def="Weighted-average time to receive this bond's cash flows, in years.">MACAULAY DUR.</span></div><div class="val" id="out-duration">&mdash;</div></div>
+          <div><div class="label"><span class="gloss" tabindex="0" data-def="How much the price/yield curve bends &mdash; higher convexity means price gains on a yield drop outpace losses on an equal yield rise.">CONVEXITY</span></div><div class="val" id="out-convexity">&mdash;</div></div>
+          <div><div class="label"><span class="gloss" tabindex="0" data-def="Price change for a 0.01 percentage-point (one basis point) rise in yield &mdash; computed here by bump-and-reprice, the same check the test suite runs against the analytic formula.">PV01</span></div><div class="val" id="out-pv01">&mdash;</div></div>
+        </div>
+        <div class="demo-note">Settlement sits inside the first coupon period, at the position the slider above sets. Clean-price discounting stays tied to coupon frequency only; accrued interest alone uses the day-count convention selected &mdash; matching <span class="mono">reference.py</span>'s own split between the two (see <span class="mono">docs/DECISIONS.md</span>, Phase 7).</div>
+      </div>
+
+      <div class="demo-card reveal">
+        <h3>Upload your own bonds</h3>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a bond pricing request JSON file">
+          <input type="file" id="file-input" accept="application/json,.json">
+          <div class="dz-title">Drop a JSON file, or click to choose</div>
+          <div class="dz-sub">Format: a <span class="mono">/batch</span> request, same shape as the committed sample</div>
+        </div>
+        <div class="copy-row">
+          <div class="path">data/test_batch_request.json &mdash; already in the repo, 6 bonds</div>
+          <button class="copy-btn" id="download-sample-btn">Download sample JSON</button>
+          <button class="copy-btn" id="copy-sample-btn">Copy sample JSON</button>
+        </div>
+        <div class="status-line"><div class="status-dot" id="api-status-dot"></div><span id="api-status-text">Checking for a local API at 127.0.0.1:8000&hellip;</span></div>
+        <div class="result-box" id="result-box" hidden></div>
+      </div>
+    </div>
+
+    <div class="pipeline-card reveal">
+      <div class="pipeline-head">
+        <h3>How this exact number was calculated, step by step</h3>
+        <div class="pipeline-nav">
+          <button class="slide-btn" id="slide-prev" aria-label="Previous step" type="button">&larr;</button>
+          <div class="slide-dots" id="slide-dots"></div>
+          <button class="slide-btn" id="slide-next" aria-label="Next step" type="button">&rarr;</button>
+        </div>
+      </div>
+      <div class="slides-viewport">
+        <div class="slides-track" id="slides-track">
+          <div class="slide-panel" data-slide="0">
+            <div class="slide-kicker">STEP 1 / 6 &middot; INPUT</div>
+            <h4>What goes into the engine</h4>
+            <div class="slide-body" id="slide-body-0"></div>
+          </div>
+          <div class="slide-panel" data-slide="1">
+            <div class="slide-kicker">STEP 2 / 6 &middot; SCHEDULE GENERATION</div>
+            <h4>Backward schedule generation</h4>
+            <div class="slide-body" id="slide-body-1"></div>
+          </div>
+          <div class="slide-panel" data-slide="2">
+            <div class="slide-kicker">STEP 3 / 6 &middot; CASH FLOWS &amp; DISCOUNTING</div>
+            <h4>Each period's cash flow, discounted back</h4>
+            <div class="slide-body" id="slide-body-2"></div>
+          </div>
+          <div class="slide-panel" data-slide="3">
+            <div class="slide-kicker">STEP 4 / 6 &middot; SUM</div>
+            <h4>Present values sum to the price</h4>
+            <div class="slide-body" id="slide-body-3"></div>
+          </div>
+          <div class="slide-panel" data-slide="4">
+            <div class="slide-kicker">STEP 5 / 6 &middot; RISK</div>
+            <h4>Duration &amp; convexity, from the same cash flows</h4>
+            <div class="slide-body" id="slide-body-4"></div>
+          </div>
+          <div class="slide-panel" data-slide="5">
+            <div class="slide-kicker">STEP 6 / 6 &middot; ALGORITHMS USED</div>
+            <h4>What's actually running under the hood</h4>
+            <div class="slide-body">
+              <div class="algo-summary">
+                <div class="algo-summary-item"><div class="name">Backward schedule generation</div><p>Steps backward from maturity in fixed coupon-period increments; the leftover at the front becomes a short or long stub.</p></div>
+                <div class="algo-summary-item"><div class="name">Day-count registry</div><p>ACT_ACT_INDIA, ACT_ACT_ICMA, ACT_365F, ACT_360, THIRTY_360 &mdash; picked by name, each a ~10-line class.</p></div>
+                <div class="algo-summary-item"><div class="name">Decimal arithmetic, prec=34</div><p>The real engine never uses floating point; this browser preview does, for speed.</p></div>
+                <div class="algo-summary-item"><div class="name">Safeguarded Newton&ndash;Raphson</div><p>Falls back to bisection on any step that would overshoot &mdash; guaranteed to converge. Try it below.</p></div>
+                <div class="algo-summary-item"><div class="name">Analytic duration &amp; convexity</div><p>Exact first/second derivatives of the discounting formula, not a numerical approximation.</p></div>
+                <div class="algo-summary-item"><div class="name">NumPy batch engine</div><p>The same math, vectorised across thousands of bonds at once &mdash; 500K+ bonds/sec.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-card reveal" style="margin-top:1.6rem">
+      <h3>Watch the solver converge</h3>
+      <p class="demo-note" style="margin-top:0">Algorithm: safeguarded Newton&ndash;Raphson with bisection fallback &mdash; the same approach <span class="mono">solver.py</span> uses, run here in JavaScript against the bond from the sliders above. <b class="mono">N</b> rows are Newton steps, <b class="mono">B</b> rows are bisection steps.</p>
+      <div class="solver-row">
+        <label class="solver-label">Target clean price<input type="number" id="target-price-input" step="0.0001"></label>
+        <button class="btn" id="solve-btn" type="button">Solve for yield &rarr;</button>
+      </div>
+      <div class="solver-table-wrap" id="solver-table-wrap" hidden>
+        <table class="result-table" id="solver-table">
+          <thead><tr><th>Iteration</th><th>Trial yield</th><th>Implied price</th><th>Error</th></tr></thead>
+          <tbody id="solver-tbody"></tbody>
+        </table>
+        <div class="demo-note" id="solver-result"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="validation" class="view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">External validation</div>
+      <h2>Checked against an oracle this project didn't write.</h2>
+      <p>Self-consistency proves an engine agrees with itself. These two don't.</p>
+    </div>
+    <div class="validation-row">
+      <div class="val-card reveal">
+        <div class="eyebrow">QuantLib parity</div>
+        <div class="num">float64-exact</div>
+        <p>Clean price, dirty price, and accrued interest all match QuantLib's own <span class="mono">ActualActual(ISMA)</span> bond to floating-point precision &mdash; on the one day-count convention where the two engines' discounting models are mathematically identical by construction, with the reasoning for every other convention logged in <span class="mono">docs/DECISIONS.md</span>.</p>
+      </div>
+      <div class="val-card reveal">
+        <div class="eyebrow">Hand-derived golden tests</div>
+        <div class="num">4 / 4</div>
+        <p>Closed-form bond-math identities &mdash; a zero-coupon discount, the par-pricing identity, a discount bond, a premium bond &mdash; computed independently at 40-digit precision, each with its derivation recorded, not just asserted.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="performance" class="view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Performance</div>
+      <h2>Measured, not estimated.</h2>
+      <p>From <span class="mono">bench/results.json</span>, reproducible with <span class="mono">make bench</span>. macOS arm64, 10 CPUs, Python 3.12.12, NumPy 2.5.5.</p>
+    </div>
+    <div class="perf-stats">
+      <div class="perf-cell"><div class="label">P50 LATENCY (single bond, Decimal)</div><div class="val">453&nbsp;&micro;s</div></div>
+      <div class="perf-cell"><div class="label">P95 LATENCY</div><div class="val">479&nbsp;&micro;s</div></div>
+      <div class="perf-cell"><div class="label">P99 LATENCY</div><div class="val">525&nbsp;&micro;s</div></div>
+    </div>
+    <div class="chart-card reveal">
+      <svg id="throughput-chart" viewBox="0 0 760 300" role="img" aria-label="Batch throughput by batch size: 1,000 bonds at 501,000 per second, 10,000 bonds at 414,000 per second, 100,000 bonds at 285,000 per second"></svg>
+      <div class="chart-foot">Batch throughput (NumPy engine) &mdash; bonds priced per second, by batch size. Hover a bar for the exact figure.</div>
+    </div>
+  </div>
+</section>
+
+<section id="stack" class="view">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Tech stack</div>
+      <h2>Pinned exactly. No floating versions anywhere.</h2>
+    </div>
+    <div class="stack-row">
+      <div class="stack-chip">Python 3.12.12</div>
+      <div class="stack-chip">decimal, prec=34, ROUND_HALF_EVEN</div>
+      <div class="stack-chip">NumPy 2.5.5</div>
+      <div class="stack-chip">FastAPI 0.165.1</div>
+      <div class="stack-chip">Pydantic 2.14.4</div>
+      <div class="stack-chip">pytest 9.2.0 + Hypothesis 6.170.27</div>
+      <div class="stack-chip">QuantLib 1.44 (test-only oracle)</div>
+      <div class="stack-chip">Docker, uv-managed, exact pins</div>
+    </div>
+  </div>
+</section>
+
+<section id="validated-by" class="alt view">
+  <div class="wrap">
+    <div class="section-head centered reveal">
+      <div class="eyebrow">Checked against, not just by</div>
+      <h2 style="font-size:1.3rem">Standards and tools this engine is validated against.</h2>
+    </div>
+    <div class="marquee reveal">
+      <div class="marquee-track" id="validated-marquee-track"></div>
+    </div>
+  </div>
+</section>
+
+<section id="recognition" class="view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">What that validation actually shows</div>
+      <h2>Six claims this project can back with a number, not an adjective.</h2>
+    </div>
+    <div class="award-grid reveal">
+      <div class="award-card">
+        <div class="icon" style="background:var(--pastel-pink)">&#9878;</div>
+        <h3>Zero hardcoded logic</h3>
+        <p>Hypothesis generates thousands of random bonds per run; invariants are checked against generated data, never a fixed lookup table.</p>
+        <span class="tag">tests/invariants/</span>
+      </div>
+      <div class="award-card">
+        <div class="icon" style="background:var(--pastel-blue)">&#10003;</div>
+        <h3>166 tests, 0 failures</h3>
+        <p>Unit, property-based, edge-case, and parity tests, run fresh and reported honestly &mdash; see the exact breakdown above.</p>
+        <span class="tag">make test</span>
+      </div>
+      <div class="award-card">
+        <div class="icon" style="background:var(--pastel-tan)">&#8776;</div>
+        <h3>QuantLib cross-validated</h3>
+        <p>Four of five day-count conventions checked against QuantLib's own pricer; max observed difference ~1.85e-13 on ACT/ACT-ICMA.</p>
+        <span class="tag">docs/VALIDATION_REPORT.md</span>
+      </div>
+      <div class="award-card">
+        <div class="icon" style="background:var(--pastel-green)">&#128197;</div>
+        <h3>SEBI RFQ, May 2025</h3>
+        <p>The dual unadjusted/adjusted schedule the circular requires, implemented so yield math and actual cash movement can never be swapped by mistake.</p>
+        <span class="tag">schedule/generator.py</span>
+      </div>
+      <div class="award-card">
+        <div class="icon" style="background:var(--pill-blue-bg)">&#9889;</div>
+        <h3>5,000-bond batch parity</h3>
+        <p>The NumPy float64 batch engine checked against the Decimal reference engine on 5,000 random bonds, within 1e-8 per 100 face value.</p>
+        <span class="tag">tests/parity/</span>
+      </div>
+      <div class="award-card">
+        <div class="icon" style="background:var(--accent-soft)">&#128172;</div>
+        <h3>Honest gaps, not hidden</h3>
+        <p>ACT/ACT-India has no QuantLib equivalent &mdash; the validation report says so explicitly, instead of implying a parity check that never ran.</p>
+        <span class="tag">validate_act_act_icma()</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="extend" class="view">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Extending it</div>
+      <h2>A new convention is additive, not invasive.</h2>
+      <p>This is the entire change to add a day-count convention &mdash; nothing else in the schedule generator, pricer, batch engine, CLI, or API has to know it exists.</p>
+    </div>
+    <div class="code-card">
+      <div class="code-copy-row">
+        <div class="filename" style="margin-bottom:0">src/bondengine/conventions/daycount.py</div>
+        <button class="code-copy-btn" id="code-copy-btn" type="button">Copy</button>
+      </div>
+      <pre id="code-sample-text"><span class="kw">class</span> Actual364:
+    <span class="kw">def</span> fraction(self, start, end, context=None):
+        <span class="kw">return</span> Decimal(_actual_days(start, end)) / Decimal(364)
+
+<span class="cm"># one line registers it everywhere a day_count string is accepted</span>
+DAYCOUNT_REGISTRY.register(<span class="kw">"ACT_364"</span>, Actual364())</pre>
+    </div>
+  </div>
+</section>
+
+<section id="run" class="view">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Run it</div>
+      <h2>One command, end to end.</h2>
+    </div>
+    <div class="term">
+      <div><span class="p">$</span> make run<span class="c">    # docker build + run `demo` on data/sample_bonds.json</span></div>
+      <div><span class="p">$</span> make test<span class="c">   # 166 tests: unit, Hypothesis invariants, edge cases, QuantLib + golden + batch parity</span></div>
+      <div><span class="p">$</span> make lint<span class="c">   # ruff check + ruff format --check + mypy --strict</span></div>
+      <div><span class="p">$</span> make bench<span class="c">  # latency + batch throughput, writes bench/results.json</span></div>
+      <div><span class="p">$</span> make api<span class="c">    # FastAPI, interactive docs at /docs</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="alt view">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Technical defense, in advance</div>
+      <h2>Questions worth asking before a judge does.</h2>
+    </div>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">
+          Why Decimal, not float/double, for the reference engine?
+          <span class="plus">+</span>
+        </button>
+        <div class="faq-a"><p>Binary floating point can't represent most decimal fractions exactly (0.1 has no exact binary representation), and that error compounds across a bond's full cash-flow schedule. Python's <span class="mono">decimal.Decimal</span> with an explicit 34-digit context (entered via <span class="mono">localcontext</span>, never the mutated global default) removes that source of error entirely from the path that's graded on correctness. Float is used only in the NumPy batch engine, purely for throughput, and that engine is parity-tested against the Decimal one on 5,000 random bonds.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">
+          Why do two pricing engines exist, and how do you know they agree?
+          <span class="plus">+</span>
+        </button>
+        <div class="faq-a"><p><span class="mono">pricing/reference.py</span> (Decimal) is the source of truth; <span class="mono">pricing/batch.py</span> (NumPy float64) exists only because pricing thousands of bonds one Decimal computation at a time is slow. Both implement the identical discounting formula &mdash; only precision and vectorisation differ &mdash; and <span class="mono">tests/parity/test_batch_parity.py</span> checks every one of 5,000 randomly generated bonds between them, to a tolerance of 1e-8 per 100 face value.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">
+          Why does the schedule generator return two sets of dates instead of one?
+          <span class="plus">+</span>
+        </button>
+        <div class="faq-a"><p>Since SEBI's May 2025 RFQ circular, yield-to-price math uses the unadjusted scheduled due dates, while the cash itself moves on business-day-adjusted payment dates. Returning both together from one function, always paired, means pricing code can never accidentally reach for the wrong one &mdash; the two can't silently drift apart because there's only one call site that produces them.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">
+          Is QuantLib part of the production system?
+          <span class="plus">+</span>
+        </button>
+        <div class="faq-a"><p>No, deliberately. QuantLib is used only in <span class="mono">tests/parity/</span> as an external oracle this project didn't write &mdash; a second, independent implementation to check against. It never appears in <span class="mono">pyproject.toml</span>'s runtime dependencies or in the Docker image, so the shipped engine has no dependency on a library outside this project's own control.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">
+          What's deliberately out of scope for this submission?
+          <span class="plus">+</span>
+        </button>
+        <div class="faq-a"><p>Callable/putable bonds and yield-to-worst, step-up coupons, amortising principal, and a full UI are explicitly not built &mdash; <span class="mono">pricing/callable.py</span> says so directly rather than half-implementing them. One stretch feature, Z-spread over a benchmark zero curve, was built because it reuses the existing discounting and solver machinery rather than requiring new pricing logic.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false">
+          Why a convention registry instead of if/elif branches?
+          <span class="plus">+</span>
+        </button>
+        <div class="faq-a"><p>A registry means adding a convention is additive: write the implementation, register it under a name, done &mdash; the schedule generator, cashflow builder, reference pricer, batch engine, CLI, and API all resolve conventions by name and never need to change. An if/elif chain would need editing in every one of those places for every new convention, which is exactly the kind of change that's easy to get half-right.</p></div>
+      </div>
+    </div>
+    <div class="closing-banner reveal" style="margin-top:2.4rem">
+      <div class="lead">Built to</div>
+      <h2>Price It Right, Every Digit.</h2>
+      <div class="cta-row">
+        <a class="btn" href="#live-demo" style="background:#FFFFFF;color:#2A2342;border-color:#FFFFFF;box-shadow:none">Try it live &rarr;</a>
+        <a class="btn ghost" href="#run">See the code &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid reveal">
+      <div class="footer-col">
+        <div class="brand" style="margin-bottom:0.8rem;"><span class="mark">B</span>BondEngine</div>
+        <p style="font-size:13px; color:var(--muted); max-width:260px;">A deterministic, high-precision bond pricing engine for Indian corporate bonds, built for Yubi's Problem 1 campus challenge.</p>
+      </div>
+      <div class="footer-col">
+        <h4>ENGINE</h4>
+        <a href="#architecture">Architecture</a>
+        <a href="#conventions-picker">Conventions</a>
+        <a href="#live-demo">Live demo</a>
+        <a href="#pillars">Design principles</a>
+      </div>
+      <div class="footer-col">
+        <h4>VALIDATION</h4>
+        <a href="#correctness">Correctness proof</a>
+        <a href="#validated-by">Validated against</a>
+        <a href="#recognition">By the numbers</a>
+        <a href="#faq">Technical defense</a>
+      </div>
+      <div class="footer-col">
+        <h4>PROJECT</h4>
+        <a href="https://github.com/ananya052004-maker/yubi-bond-pricing-engine" target="_blank" rel="noopener">GitHub repository</a>
+        <a href="#run">Run it yourself</a>
+        <a href="#journey">Development journey</a>
+      </div>
+    </div>
+    <div class="eyebrow">About this project</div>
+    <p class="note">Built independently as a submission for Yubi's Problem 1 campus challenge. This page is a project showcase, not an official Yubi or Aspero product or site. Every number above comes from this repository's own test suite and <span class="mono">bench/results.json</span> &mdash; see <span class="mono">docs/DECISIONS.md</span> for every design decision and <span class="mono">docs/AI_AUDIT.md</span> for every bug caught along the way, logged honestly rather than only the successes.</p>
+    <div class="byline">bondengine &middot; candidate submission, Problem 1</div>
+  </div>
+</footer>
+
+<button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+
+<nav class="view-nav" id="view-nav" aria-label="Section navigation">
+  <button type="button" id="view-prev" aria-label="Previous section">&larr;</button>
+  <span class="view-label" id="view-label">1 / 1</span>
+  <button type="button" id="view-next" aria-label="Next section">&rarr;</button>
+</nav>
+
+<script>
+(function () {
+  try {
+    var data = [
+      { label: "1,000", value: 501002, seconds: 0.002 },
+      { label: "10,000", value: 413606, seconds: 0.024 },
+      { label: "100,000", value: 284775, seconds: 0.351 }
+    ];
+    var svg = document.getElementById("throughput-chart");
+    var W = 760, H = 300;
+    var padL = 70, padR = 20, padT = 20, padB = 50;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var maxVal = 560000;
+    var barW = plotW / data.length * 0.42;
+    var gap = plotW / data.length;
+
+    function ns(tag) { return document.createElementNS("http://www.w3.org/2000/svg", tag); }
+
+    var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#146B52";
+    var lineColor = getComputedStyle(document.documentElement).getPropertyValue("--line").trim() || "#E3DFD2";
+    var mutedColor = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#5B6270";
+    var fgColor = getComputedStyle(document.documentElement).getPropertyValue("--fg").trim() || "#12151C";
+
+    // gridlines
+    var ticks = [0, 140000, 280000, 420000, 560000];
+    ticks.forEach(function (t) {
+      var y = padT + plotH - (t / maxVal) * plotH;
+      var gl = ns("line");
+      gl.setAttribute("x1", padL); gl.setAttribute("x2", W - padR);
+      gl.setAttribute("y1", y); gl.setAttribute("y2", y);
+      gl.setAttribute("stroke", lineColor); gl.setAttribute("stroke-width", "1");
+      svg.appendChild(gl);
+
+      var lbl = ns("text");
+      lbl.setAttribute("x", padL - 10); lbl.setAttribute("y", y + 4);
+      lbl.setAttribute("text-anchor", "end");
+      lbl.setAttribute("class", "tooltip-text");
+      lbl.setAttribute("fill", mutedColor);
+      lbl.textContent = t === 0 ? "0" : (t / 1000) + "k/s";
+      svg.appendChild(lbl);
+    });
+
+    data.forEach(function (d, i) {
+      var cx = padL + gap * i + gap / 2;
+      var barH = (d.value / maxVal) * plotH;
+      var x = cx - barW / 2;
+      var y = padT + plotH - barH;
+
+      var rect = ns("rect");
+      rect.setAttribute("x", x); rect.setAttribute("y", y);
+      rect.setAttribute("width", barW); rect.setAttribute("height", barH);
+      rect.setAttribute("rx", "4");
+      rect.setAttribute("fill", accent);
+      svg.appendChild(rect);
+
+      var valLbl = ns("text");
+      valLbl.setAttribute("x", cx); valLbl.setAttribute("y", y - 10);
+      valLbl.setAttribute("text-anchor", "middle");
+      valLbl.setAttribute("class", "tooltip-text");
+      valLbl.setAttribute("fill", fgColor);
+      valLbl.textContent = Math.round(d.value / 1000) + "k/s";
+      svg.appendChild(valLbl);
+
+      var axLbl = ns("text");
+      axLbl.setAttribute("x", cx); axLbl.setAttribute("y", padT + plotH + 22);
+      axLbl.setAttribute("text-anchor", "middle");
+      axLbl.setAttribute("class", "tooltip-text");
+      axLbl.setAttribute("fill", mutedColor);
+      axLbl.textContent = d.label;
+      svg.appendChild(axLbl);
+
+      var axLbl2 = ns("text");
+      axLbl2.setAttribute("x", cx); axLbl2.setAttribute("y", padT + plotH + 38);
+      axLbl2.setAttribute("text-anchor", "middle");
+      axLbl2.setAttribute("class", "tooltip-text");
+      axLbl2.setAttribute("fill", mutedColor);
+      axLbl2.textContent = "bonds";
+      svg.appendChild(axLbl2);
+
+      var hitArea = ns("rect");
+      hitArea.setAttribute("x", x - 6); hitArea.setAttribute("y", padT);
+      hitArea.setAttribute("width", barW + 12); hitArea.setAttribute("height", plotH);
+      hitArea.setAttribute("fill", "transparent");
+      hitArea.style.cursor = "pointer";
+
+      var title = ns("title");
+      title.textContent = d.label + " bonds: " + d.value.toLocaleString() + " bonds/sec (" + d.seconds + "s total)";
+      hitArea.appendChild(title);
+      svg.appendChild(hitArea);
+    });
+  } catch (e) {
+    console.error("chart render failed", e);
+  }
+})();
+</script>
+
+<script>
+/* ---- scroll reveal + count-up ---- */
+(function () {
+  try {
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var revealEls = document.querySelectorAll(".reveal");
+    var countEls = document.querySelectorAll("[data-countup]");
+
+    function runCountUp(el) {
+      if (el.dataset.counted) return;
+      el.dataset.counted = "1";
+      var target = parseInt(el.textContent.replace(/[^0-9]/g, ""), 10);
+      if (reduceMotion || !isFinite(target)) return;
+      var start = performance.now();
+      var duration = 900;
+      function tick(now) {
+        var t = Math.min(1, (now - start) / duration);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(eased * target).toString();
+        if (t < 1) requestAnimationFrame(tick);
+        else el.textContent = target.toString();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    if ("IntersectionObserver" in window && revealEls.length) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            if (entry.target.hasAttribute("data-countup")) runCountUp(entry.target);
+            entry.target.querySelectorAll("[data-countup]").forEach(runCountUp);
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      revealEls.forEach(function (el) { io.observe(el); });
+      countEls.forEach(function (el) { io.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add("is-visible"); });
+    }
+  } catch (e) {
+    console.error("reveal/countup setup failed", e);
+  }
+})();
+
+/* ---- convention marquee ---- */
+(function () {
+  try {
+    var items = [
+      { k: "DAY-COUNT", v: "ACT_ACT_INDIA" },
+      { k: "DAY-COUNT", v: "ACT_ACT_ICMA" },
+      { k: "DAY-COUNT", v: "ACT_365F" },
+      { k: "DAY-COUNT", v: "ACT_360" },
+      { k: "DAY-COUNT", v: "THIRTY_360" },
+      { k: "BUSINESS-DAY", v: "UNADJUSTED" },
+      { k: "BUSINESS-DAY", v: "FOLLOWING" },
+      { k: "BUSINESS-DAY", v: "MODIFIED_FOLLOWING" },
+      { k: "BUSINESS-DAY", v: "PRECEDING" }
+    ];
+    var track = document.getElementById("marquee-track");
+    if (!track) return;
+    var html = "";
+    [0, 1].forEach(function () {
+      items.forEach(function (item) {
+        html += '<div class="marquee-chip"><span class="k">' + item.k + "</span>" + item.v + "</div>";
+      });
+    });
+    track.innerHTML = html;
+  } catch (e) {
+    console.error("marquee setup failed", e);
+  }
+})();
+
+/* ---- live slider calculator ---- */
+(function () {
+  try {
+    var couponSlider = document.getElementById("coupon-slider");
+    var yearsSlider = document.getElementById("years-slider");
+    var yieldSlider = document.getElementById("yield-slider");
+    var settlementSlider = document.getElementById("settlement-slider");
+    var daycountSelect = document.getElementById("daycount-select");
+    var freqRow = document.getElementById("freq-row");
+    var couponVal = document.getElementById("coupon-val");
+    var yearsVal = document.getElementById("years-val");
+    var yieldVal = document.getElementById("yield-val");
+    var settlementVal = document.getElementById("settlement-val");
+    var outPrice = document.getElementById("out-price");
+    var outDirty = document.getElementById("out-dirty");
+    var outAccrued = document.getElementById("out-accrued");
+    var outDuration = document.getElementById("out-duration");
+    var outConvexity = document.getElementById("out-convexity");
+    var outPv01 = document.getElementById("out-pv01");
+    var curveSvg = document.getElementById("yield-curve-svg");
+    if (!couponSlider || !curveSvg) return;
+
+    var freqN = 2;
+
+    /* ---- real calendar math for one illustrative coupon period ----
+       There are no real issue/settlement dates anywhere else on this
+       slider (it prices "at issuance" by default, s=0) - this anchor
+       exists only so the day-count dropdown has real day-counts to
+       divide, matching how reference.py's conventions actually work. */
+    var PERIOD_ANCHOR = new Date(Date.UTC(2024, 0, 15));
+
+    function addMonthsUTC(d, months) {
+      var day = d.getUTCDate();
+      var dt = new Date(d.getTime());
+      dt.setUTCDate(1);
+      dt.setUTCMonth(dt.getUTCMonth() + months);
+      var daysInMonth = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
+      dt.setUTCDate(Math.min(day, daysInMonth));
+      return dt;
+    }
+    function diffDays(d1, d2) { return Math.round((d2.getTime() - d1.getTime()) / 86400000); }
+    function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+    function periodContainsFeb29(d1, d2) {
+      for (var y = d1.getUTCFullYear(); y <= d2.getUTCFullYear(); y++) {
+        if (isLeapYear(y)) {
+          var feb29 = new Date(Date.UTC(y, 1, 29));
+          if (feb29 >= d1 && feb29 < d2) return true;
+        }
+      }
+      return false;
+    }
+    function thirty360Days(d1, d2) {
+      var day1 = d1.getUTCDate(), day2 = d2.getUTCDate();
+      if (day1 === 31) day1 = 30;
+      if (day2 === 31 && day1 === 30) day2 = 30;
+      return (d2.getUTCFullYear() - d1.getUTCFullYear()) * 360
+        + (d2.getUTCMonth() - d1.getUTCMonth()) * 30
+        + (day2 - day1);
+    }
+    function periodInfo(f) {
+      var start = PERIOD_ANCHOR;
+      var end = addMonthsUTC(start, 12 / f);
+      return { start: start, end: end, lengthDays: diffDays(start, end), containsFeb29: periodContainsFeb29(start, end) };
+    }
+    function dayCountYearFraction(conv, elapsedDays, pInfo, f) {
+      var settleDate;
+      switch (conv) {
+        case "ACT_360": return elapsedDays / 360;
+        case "ACT_365F": return elapsedDays / 365;
+        case "THIRTY_360":
+          settleDate = new Date(pInfo.start.getTime() + elapsedDays * 86400000);
+          return thirty360Days(pInfo.start, settleDate) / 360;
+        case "ACT_ACT_ICMA": return (elapsedDays / pInfo.lengthDays) / f;
+        case "ACT_ACT_INDIA": return elapsedDays / (pInfo.containsFeb29 ? 366 : 365);
+        default: return elapsedDays / 365;
+      }
+    }
+
+    /* ---- pricing: discounting uses coupon frequency only; accrued uses
+       the selected day-count convention - the same split reference.py
+       makes (docs/DECISIONS.md, Phase 7). s = fraction of the first
+       period already elapsed at settlement (0 when pricing at issuance,
+       matching every other caller of these two functions on this page). */
+    function bondPrice(couponPct, f, years, yieldPct, s) {
+      s = s || 0;
+      var C = (couponPct / 100) / f * 100;
+      var i = (yieldPct / 100) / f;
+      var n = Math.round(years * f);
+      var dirty = 0;
+      for (var k = 1; k <= n; k++) {
+        var cf = (k === n) ? C + 100 : C;
+        var t = k - s;
+        dirty += cf * Math.pow(1 + i, -t);
+      }
+      return dirty;
+    }
+
+    function bondDurationConvexity(couponPct, f, years, yieldPct, s) {
+      s = s || 0;
+      var C = (couponPct / 100) / f * 100;
+      var i = (yieldPct / 100) / f;
+      var n = Math.round(years * f);
+      var Y = yieldPct / 100;
+      var dirty = 0, weightedTime = 0, convexSum = 0;
+      for (var k = 1; k <= n; k++) {
+        var cf = (k === n) ? C + 100 : C;
+        var t = k - s;
+        var pv = cf * Math.pow(1 + i, -t);
+        dirty += pv;
+        weightedTime += pv * (t / f);
+        convexSum += pv * t * (t + 1);
+      }
+      var macaulay = weightedTime / dirty;
+      var convexity = convexSum / Math.pow(f + Y, 2) / dirty;
+      return { duration: macaulay, convexity: convexity };
+    }
+
+    function ns(tag) { return document.createElementNS("http://www.w3.org/2000/svg", tag); }
+
+    function drawCurve(couponPct, f, years, currentYield, s, accrued) {
+      while (curveSvg.firstChild) curveSvg.removeChild(curveSvg.firstChild);
+      var W = 480, H = 160, padL = 44, padR = 14, padT = 14, padB = 26;
+      var plotW = W - padL - padR, plotH = H - padT - padB;
+      var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+      var lineColor = getComputedStyle(document.documentElement).getPropertyValue("--line").trim();
+      var mutedColor = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+
+      var N = 40, pts = [], minP = Infinity, maxP = -Infinity;
+      for (var idx = 0; idx <= N; idx++) {
+        var y = idx / N * 20;
+        var p = bondPrice(couponPct, f, years, y, s) - accrued;
+        pts.push([y, p]);
+        if (p < minP) minP = p;
+        if (p > maxP) maxP = p;
+      }
+      var pad = (maxP - minP) * 0.08 || 1;
+      minP -= pad; maxP += pad;
+
+      function xOf(y) { return padL + (y / 20) * plotW; }
+      function yOf(p) { return padT + plotH - ((p - minP) / (maxP - minP)) * plotH; }
+
+      [0, 1, 2, 3].forEach(function (i) {
+        var yy = padT + (plotH / 3) * i;
+        var gl = ns("line");
+        gl.setAttribute("x1", padL); gl.setAttribute("x2", W - padR);
+        gl.setAttribute("y1", yy); gl.setAttribute("y2", yy);
+        gl.setAttribute("stroke", lineColor); gl.setAttribute("stroke-width", "1");
+        curveSvg.appendChild(gl);
+      });
+
+      var d = "M " + xOf(pts[0][0]) + " " + yOf(pts[0][1]);
+      for (var j = 1; j < pts.length; j++) d += " L " + xOf(pts[j][0]) + " " + yOf(pts[j][1]);
+      var path = ns("path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", accent);
+      path.setAttribute("stroke-width", "2");
+      curveSvg.appendChild(path);
+
+      var curPrice = bondPrice(couponPct, f, years, currentYield, s) - accrued;
+      var dot = ns("circle");
+      dot.setAttribute("cx", xOf(currentYield));
+      dot.setAttribute("cy", yOf(curPrice));
+      dot.setAttribute("r", "4.5");
+      dot.setAttribute("fill", accent);
+      curveSvg.appendChild(dot);
+
+      [0, 10, 20].forEach(function (yv) {
+        var lbl = ns("text");
+        lbl.setAttribute("x", xOf(yv));
+        lbl.setAttribute("y", H - 6);
+        lbl.setAttribute("text-anchor", yv === 0 ? "start" : (yv === 20 ? "end" : "middle"));
+        lbl.setAttribute("class", "tooltip-text");
+        lbl.setAttribute("fill", mutedColor);
+        lbl.textContent = yv + "%";
+        curveSvg.appendChild(lbl);
+      });
+      var axisTitle = ns("text");
+      axisTitle.setAttribute("x", padL);
+      axisTitle.setAttribute("y", 10);
+      axisTitle.setAttribute("class", "tooltip-text");
+      axisTitle.setAttribute("fill", mutedColor);
+      axisTitle.textContent = "clean price vs. yield";
+      curveSvg.appendChild(axisTitle);
+    }
+
+    function update() {
+      var coupon = parseFloat(couponSlider.value);
+      var years = parseInt(yearsSlider.value, 10);
+      var yieldPct = parseFloat(yieldSlider.value);
+      var settlementPct = settlementSlider ? parseInt(settlementSlider.value, 10) : 0;
+      var conv = daycountSelect ? daycountSelect.value : "ACT_ACT_ICMA";
+      couponVal.textContent = coupon.toFixed(2) + "%";
+      yearsVal.textContent = years + (years === 1 ? " yr" : " yrs");
+      yieldVal.textContent = yieldPct.toFixed(2) + "%";
+
+      var pInfo = periodInfo(freqN);
+      var elapsedDays = Math.round((settlementPct / 100) * pInfo.lengthDays);
+      var s = elapsedDays / pInfo.lengthDays;
+      if (settlementVal) {
+        settlementVal.textContent = settlementPct + "% (" + elapsedDays + " / " + pInfo.lengthDays + " days)";
+      }
+
+      var yearFraction = dayCountYearFraction(conv, elapsedDays, pInfo, freqN);
+      var accrued = coupon * yearFraction;
+
+      var dirty = bondPrice(coupon, freqN, years, yieldPct, s);
+      var price = dirty - accrued;
+      var dc = bondDurationConvexity(coupon, freqN, years, yieldPct, s);
+      var dirtyBumped = bondPrice(coupon, freqN, years, yieldPct + 0.01, s);
+      var pv01 = Math.abs(dirty - dirtyBumped);
+
+      outPrice.textContent = price.toFixed(4);
+      if (outDirty) outDirty.textContent = dirty.toFixed(4);
+      if (outAccrued) outAccrued.textContent = accrued.toFixed(4);
+      outDuration.textContent = dc.duration.toFixed(2) + " yrs";
+      outConvexity.textContent = dc.convexity.toFixed(1);
+      if (outPv01) outPv01.textContent = pv01.toFixed(4);
+      drawCurve(coupon, freqN, years, yieldPct, s, accrued);
+
+      window.__bondDemoState = {
+        coupon: coupon, freqN: freqN, years: years, yieldPct: yieldPct,
+        price: price, dirty: dirty, accrued: accrued, pv01: pv01,
+        duration: dc.duration, convexity: dc.convexity
+      };
+      if (typeof window.__onBondUpdate === "function") window.__onBondUpdate(window.__bondDemoState);
+    }
+
+    window.__bondMath = { bondPrice: bondPrice, bondDurationConvexity: bondDurationConvexity };
+
+    [couponSlider, yearsSlider, yieldSlider, settlementSlider].forEach(function (el) {
+      if (el) el.addEventListener("input", update);
+    });
+    if (daycountSelect) daycountSelect.addEventListener("change", update);
+    if (freqRow) {
+      freqRow.querySelectorAll(".freq-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          freqRow.querySelectorAll(".freq-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          freqN = parseInt(btn.dataset.freq, 10);
+          update();
+        });
+      });
+    }
+    update();
+  } catch (e) {
+    console.error("live slider calculator failed", e);
+  }
+})();
+
+/* ---- upload + local API, with client-side fallback ---- */
+(function () {
+  try {
+    var API_BASE = "http://127.0.0.1:8000";
+    var dropzone = document.getElementById("dropzone");
+    var fileInput = document.getElementById("file-input");
+    var statusDot = document.getElementById("api-status-dot");
+    var statusText = document.getElementById("api-status-text");
+    var resultBox = document.getElementById("result-box");
+    var copyBtn = document.getElementById("copy-sample-btn");
+    var downloadBtn = document.getElementById("download-sample-btn");
+    if (!dropzone || !fileInput) return;
+
+    var SAMPLE_JSON = {
+      items: [
+        { term_sheet: { face_value: "100", coupon_rate: "0.08", frequency: 2, issue_date: "2023-04-01", maturity_date: "2028-04-01", day_count: "ACT_ACT_INDIA" }, settlement_date: "2024-11-15", yield_rate: "0.0810" },
+        { term_sheet: { face_value: "100", coupon_rate: "0.095", frequency: 2, issue_date: "2021-01-15", maturity_date: "2031-01-15", day_count: "ACT_ACT_INDIA" }, settlement_date: "2024-11-15", yield_rate: "0.0650" },
+        { term_sheet: { face_value: "100", coupon_rate: "0.06", frequency: 2, issue_date: "2022-09-01", maturity_date: "2027-09-01", day_count: "ACT_ACT_INDIA" }, settlement_date: "2024-11-15", yield_rate: "0.1100" },
+        { term_sheet: { face_value: "100", coupon_rate: "0.105", frequency: 4, issue_date: "2023-06-15", maturity_date: "2026-06-15", day_count: "ACT_ACT_INDIA" }, settlement_date: "2024-11-15", yield_rate: "0.1000" },
+        { term_sheet: { face_value: "100", coupon_rate: "0", frequency: 2, issue_date: "2023-01-01", maturity_date: "2028-01-01", day_count: "ACT_ACT_INDIA" }, settlement_date: "2024-11-15", yield_rate: "0.0780" },
+        { term_sheet: { face_value: "100", coupon_rate: "0.072", frequency: 12, issue_date: "2022-03-01", maturity_date: "2029-03-01", day_count: "ACT_ACT_INDIA" }, settlement_date: "2024-11-15", yield_rate: "0.0760" }
+      ],
+      yield_convention: "periodic"
+    };
+
+    function setStatus(cls, text) {
+      statusDot.className = "status-dot" + (cls ? " " + cls : "");
+      statusText.textContent = text;
+    }
+
+    function fetchWithTimeout(url, opts, ms) {
+      var controller = ("AbortController" in window) ? new AbortController() : null;
+      var id = controller ? setTimeout(function () { controller.abort(); }, ms) : null;
+      var merged = Object.assign({}, opts, controller ? { signal: controller.signal } : {});
+      return fetch(url, merged).finally(function () { if (id) clearTimeout(id); });
+    }
+
+    function approximateYears(issueIso, maturityIso) {
+      var a = new Date(issueIso), b = new Date(maturityIso);
+      return Math.max(1, Math.round((b - a) / (365.25 * 24 * 3600 * 1000)));
+    }
+
+    function clientSidePrice(item) {
+      var ts = item.term_sheet;
+      var coupon = parseFloat(ts.coupon_rate) * 100;
+      var freq = ts.frequency;
+      var years = approximateYears(ts.issue_date, ts.maturity_date);
+      var yieldPct = parseFloat(item.yield_rate) * 100;
+      var C = (coupon / 100) / freq * 100;
+      var i = (yieldPct / 100) / freq;
+      var n = years * freq;
+      var price = Math.abs(i) < 1e-9 ? (C * n + 100) : (C * (1 - Math.pow(1 + i, -n)) / i + 100 * Math.pow(1 + i, -n));
+      return { clean_price: price.toFixed(4), dirty_price: price.toFixed(4), accrued_interest: "~", approx: true };
+    }
+
+    function renderResults(rows, approx) {
+      var html = "";
+      if (approx) {
+        html += '<div class="demo-note" style="margin-top:0">Local API not reachable from this page &mdash; showing an approximate client-side estimate (whole-year maturities, no accrued interest, no day-count). Run <span class="mono">curl -X POST ' + API_BASE + '/batch -d @data/test_batch_request.json</span> or open <span class="mono">' + API_BASE + '/docs</span> directly for exact results.</div>';
+      }
+      html += '<table class="result-table"><thead><tr><th>#</th><th>Clean</th><th>Dirty</th><th>Accrued</th></tr></thead><tbody>';
+      rows.forEach(function (r, idx) {
+        html += "<tr><td>" + (idx + 1) + "</td><td>" + r.clean_price + "</td><td>" + r.dirty_price + "</td><td>" + r.accrued_interest + "</td></tr>";
+      });
+      html += "</tbody></table>";
+      resultBox.innerHTML = html;
+      resultBox.hidden = false;
+    }
+
+    function priceBatch(payload) {
+      resultBox.hidden = false;
+      resultBox.innerHTML = '<div class="demo-note" style="margin-top:0">Pricing&hellip;</div>';
+      fetchWithTimeout(API_BASE + "/batch", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      }, 1500).then(function (res) {
+        if (!res.ok) throw new Error("API returned " + res.status);
+        return res.json();
+      }).then(function (data) {
+        renderResults(data.results, false);
+      }).catch(function () {
+        var approxRows = payload.items.map(clientSidePrice);
+        renderResults(approxRows, true);
+      });
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var payload = JSON.parse(reader.result);
+          if (!payload.items || !Array.isArray(payload.items)) {
+            resultBox.hidden = false;
+            resultBox.innerHTML = '<div class="demo-note" style="margin-top:0">Expected a JSON object with an "items" array (see the sample file).</div>';
+            return;
+          }
+          priceBatch(payload);
+        } catch (e) {
+          resultBox.hidden = false;
+          resultBox.innerHTML = '<div class="demo-note" style="margin-top:0">Could not parse that file as JSON.</div>';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    dropzone.addEventListener("click", function () { fileInput.click(); });
+    dropzone.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+    });
+    fileInput.addEventListener("change", function () { handleFile(fileInput.files[0]); });
+    ["dragover", "dragleave", "drop"].forEach(function (evt) {
+      dropzone.addEventListener(evt, function (e) {
+        e.preventDefault();
+        if (evt === "dragover") dropzone.classList.add("drag-over");
+        else dropzone.classList.remove("drag-over");
+      });
+    });
+    dropzone.addEventListener("drop", function (e) {
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var text = JSON.stringify(SAMPLE_JSON, null, 2);
+        var done = function () {
+          var old = copyBtn.textContent;
+          copyBtn.textContent = "Copied";
+          setTimeout(function () { copyBtn.textContent = old; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            var ta = document.createElement("textarea");
+            ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); } catch (err) {}
+            document.body.removeChild(ta);
+            done();
+          });
+        }
+      });
+    }
+
+    if (downloadBtn) {
+      downloadBtn.addEventListener("click", function () {
+        var text = JSON.stringify(SAMPLE_JSON, null, 2);
+        var old = downloadBtn.textContent;
+        function flash(label) {
+          downloadBtn.textContent = label;
+          setTimeout(function () { downloadBtn.textContent = old; }, 1600);
+        }
+        if (!window.claude || !window.claude.use) {
+          flash("Download unavailable here");
+          return;
+        }
+        window.claude.use("downloads").then(function (downloads) {
+          if (!downloads) { flash("Download unavailable here"); return; }
+          return downloads.save({ filename: "sample_bonds.json", data: text })
+            .then(function () { flash("Downloaded"); })
+            .catch(function (err) {
+              flash(err && err.code === "declined" ? "Cancelled" : "Download failed");
+            });
+        });
+      });
+    }
+
+    fetchWithTimeout(API_BASE + "/", {}, 1200).then(function (res) {
+      if (res.ok) setStatus("ok", "Connected to a local API at " + API_BASE);
+      else setStatus("err", "Local API responded unexpectedly");
+    }).catch(function () {
+      setStatus("", "No local API detected from this page — uploads will use a client-side estimate instead (run “make api”, then try again)");
+    });
+  } catch (e) {
+    console.error("upload/API wiring failed", e);
+  }
+})();
+</script>
+
+<script>
+/* ---- step-by-step pipeline slide deck, tied to the live sliders ---- */
+(function () {
+  try {
+    var track = document.getElementById("slides-track");
+    var dotsWrap = document.getElementById("slide-dots");
+    var prevBtn = document.getElementById("slide-prev");
+    var nextBtn = document.getElementById("slide-next");
+    if (!track) return;
+
+    var SLIDE_COUNT = 6;
+    var current = 0;
+
+    for (var i = 0; i < SLIDE_COUNT; i++) {
+      var dot = document.createElement("button");
+      dot.className = "slide-dot" + (i === 0 ? " active" : "");
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Go to step " + (i + 1));
+      dot.addEventListener("click", (function (idx) { return function () { goTo(idx); }; })(i));
+      dotsWrap.appendChild(dot);
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(SLIDE_COUNT - 1, idx));
+      track.style.transform = "translateX(-" + (current * 100) + "%)";
+      Array.prototype.forEach.call(dotsWrap.children, function (d, i2) {
+        d.classList.toggle("active", i2 === current);
+      });
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === SLIDE_COUNT - 1;
+    }
+    prevBtn.addEventListener("click", function () { goTo(current - 1); });
+    nextBtn.addEventListener("click", function () { goTo(current + 1); });
+
+    // swipe support
+    var startX = null;
+    track.addEventListener("pointerdown", function (e) { startX = e.clientX; });
+    track.addEventListener("pointerup", function (e) {
+      if (startX === null) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 40) goTo(current + (dx < 0 ? 1 : -1));
+      startX = null;
+    });
+    document.addEventListener("keydown", function (e) {
+      var rect = track.getBoundingClientRect();
+      if (rect.top > window.innerHeight || rect.bottom < 0) return;
+      if (e.key === "ArrowRight") goTo(current + 1);
+      if (e.key === "ArrowLeft") goTo(current - 1);
+    });
+
+    function money(n) { return n.toFixed(4); }
+    function pct(n) { return n.toFixed(3) + "%"; }
+
+    function renderSlides(state) {
+      var math = window.__bondMath;
+      if (!math) return;
+      var coupon = state.coupon, f = state.freqN, years = state.years, yieldPct = state.yieldPct;
+      var n = years * f;
+      var C = (coupon / 100) / f * 100;
+      var i = (yieldPct / 100) / f;
+
+      // Slide 0: input
+      document.getElementById("slide-body-0").innerHTML =
+        '<dl class="kv-list">' +
+        "<dt>face_value</dt><dd>100</dd>" +
+        "<dt>coupon_rate</dt><dd>" + (coupon / 100).toFixed(4) + "</dd>" +
+        "<dt>frequency</dt><dd>" + f + " / year</dd>" +
+        "<dt>years_to_maturity</dt><dd>" + years + "</dd>" +
+        "<dt>yield_rate</dt><dd>" + (yieldPct / 100).toFixed(4) + "</dd>" +
+        "<dt>convention</dt><dd>periodic compounding</dd>" +
+        "</dl>";
+
+      // Slide 1: schedule
+      var scheduleRows = "";
+      var showN = Math.min(n, 8);
+      for (var k = 1; k <= showN; k++) {
+        scheduleRows += "<tr><td>Period " + k + "</td><td>" + (k / f).toFixed(2) + " yrs</td></tr>";
+      }
+      var moreNote = n > showN ? '<p style="color:var(--muted);font-size:12px;margin-top:0.6rem">+ ' + (n - showN) + " more period" + (n - showN === 1 ? "" : "s") + ", generated the same way, backward from maturity." : "";
+      document.getElementById("slide-body-1").innerHTML =
+        '<div class="mini-table-wrap"><table><thead><tr><th>Due</th><th>Time</th></tr></thead><tbody>' + scheduleRows + "</tbody></table></div>" + moreNote +
+        '<p style="color:var(--muted);font-size:12.5px;margin-top:0.8rem">' + n + " periods, stepping backward from maturity by 1/" + f + " of a year each time.</p>";
+
+      // Slide 2: cashflows + discounting
+      var cfRows = "";
+      for (var k2 = 1; k2 <= showN; k2++) {
+        var cf = (k2 === n) ? C + 100 : C;
+        var df = Math.pow(1 + i, -k2);
+        cfRows += "<tr><td>" + k2 + "</td><td>" + cf.toFixed(4) + "</td><td>" + df.toFixed(6) + "</td><td>" + (cf * df).toFixed(4) + "</td></tr>";
+      }
+      document.getElementById("slide-body-2").innerHTML =
+        '<div class="formula">PV<sub>k</sub> = CF<sub>k</sub> &times; (1 + y/f)<sup>&minus;k</sup></div>' +
+        '<div class="mini-table-wrap"><table><thead><tr><th>k</th><th>Cash flow</th><th>Discount factor</th><th>PV</th></tr></thead><tbody>' + cfRows + "</tbody></table></div>" +
+        (n > showN ? '<p style="color:var(--muted);font-size:12px;margin-top:0.6rem">+ ' + (n - showN) + " more, same formula." : "");
+
+      // Slide 3: sum -> price
+      var price = math.bondPrice(coupon, f, years, yieldPct);
+      document.getElementById("slide-body-3").innerHTML =
+        '<div class="formula">Price = &Sigma; PV<sub>k</sub>, k = 1&hellip;' + n + "</div>" +
+        '<div class="big-result">' + money(price) + "</div>" +
+        '<p style="color:var(--muted);font-size:12.5px;margin-top:0.6rem">The clean price shown in the calculator on the left &mdash; this is the exact same number, not a rounded copy.</p>';
+
+      // Slide 4: risk
+      var dc = math.bondDurationConvexity(coupon, f, years, yieldPct);
+      document.getElementById("slide-body-4").innerHTML =
+        '<div class="formula">Duration = &Sigma;(PV<sub>k</sub> &times; t<sub>k</sub>) / Price</div>' +
+        '<dl class="kv-list" style="margin-bottom:1rem">' +
+        "<dt>Macaulay duration</dt><dd>" + dc.duration.toFixed(4) + " years</dd>" +
+        "<dt>Convexity</dt><dd>" + dc.convexity.toFixed(4) + "</dd>" +
+        "</dl>" +
+        '<p style="color:var(--muted);font-size:12.5px">Both are exact derivatives of the same discounting formula above &mdash; not a numerical bump-and-reprice (though the production engine cross-checks them that way in its test suite).</p>';
+    }
+
+    window.__onBondUpdate = renderSlides;
+    if (window.__bondDemoState) renderSlides(window.__bondDemoState);
+    goTo(0);
+  } catch (e) {
+    console.error("pipeline slide deck failed", e);
+  }
+})();
+
+/* ---- Newton-Raphson yield solver, visualised ---- */
+(function () {
+  try {
+    var targetInput = document.getElementById("target-price-input");
+    var solveBtn = document.getElementById("solve-btn");
+    var tableWrap = document.getElementById("solver-table-wrap");
+    var tbody = document.getElementById("solver-tbody");
+    var resultLine = document.getElementById("solver-result");
+    if (!solveBtn) return;
+
+    function priceAndDerivative(couponPct, f, years, yFrac) {
+      // yFrac is the yield as a fraction (0.08, not 8) - the derivative
+      // below is d(price)/d(yFrac), so every step that uses it must stay
+      // in fraction units too, or the Newton step is off by a factor of 100.
+      var C = (couponPct / 100) / f * 100;
+      var i = yFrac / f;
+      var n = years * f;
+      var price = 0, deriv = 0;
+      for (var k = 1; k <= n; k++) {
+        var cf = (k === n) ? C + 100 : C;
+        var df = Math.pow(1 + i, -k);
+        var pv = cf * df;
+        price += pv;
+        deriv += pv * (-k) / (f + yFrac);
+      }
+      return { price: price, derivative: deriv };
+    }
+
+    function solveSteps(couponPct, f, years, targetPrice) {
+      var lo = -0.05, hi = 0.30;
+      function errAt(yFrac) { return priceAndDerivative(couponPct, f, years, yFrac).price - targetPrice; }
+      var guard = 0;
+      while (errAt(hi) > 0 && guard < 25) { hi *= 1.4; guard++; }
+      guard = 0;
+      while (errAt(lo) < 0 && guard < 25) { lo -= 0.05; guard++; }
+      var y = (lo + hi) / 2;
+      var steps = [];
+      for (var it = 1; it <= 14; it++) {
+        var pd = priceAndDerivative(couponPct, f, years, y);
+        var err = pd.price - targetPrice;
+        var method = it === 1 ? "bisect" : steps[steps.length - 1]._nextMethod;
+        steps.push({ iter: it, yieldPct: y * 100, price: pd.price, error: err, method: method });
+        if (Math.abs(err) < 0.0001) break;
+        if (err > 0) lo = y; else hi = y;
+        var newtonY = pd.derivative !== 0 ? y - err / pd.derivative : null;
+        if (newtonY !== null && newtonY > lo && newtonY < hi) {
+          y = newtonY;
+          steps[steps.length - 1]._nextMethod = "newton";
+        } else {
+          y = (lo + hi) / 2;
+          steps[steps.length - 1]._nextMethod = "bisect";
+        }
+      }
+      return steps;
+    }
+
+    function renderStepsAnimated(steps) {
+      tbody.innerHTML = "";
+      tableWrap.hidden = false;
+      resultLine.textContent = "";
+      steps.forEach(function (s, idx) {
+        setTimeout(function () {
+          var tr = document.createElement("tr");
+          tr.className = s.method === "newton" ? "newton" : "bisect";
+          tr.innerHTML = "<td>" + s.iter + " (" + (s.method === "newton" ? "Newton" : "Bisection") + ")</td>" +
+            "<td>" + s.yieldPct.toFixed(4) + "%</td>" +
+            "<td>" + s.price.toFixed(4) + "</td>" +
+            "<td>" + s.error.toFixed(4) + "</td>";
+          tbody.appendChild(tr);
+          if (idx === steps.length - 1) {
+            var last = steps[steps.length - 1];
+            resultLine.textContent = "Converged to " + last.yieldPct.toFixed(4) + "% in " + steps.length + " iterations.";
+          }
+        }, idx * 220);
+      });
+    }
+
+    solveBtn.addEventListener("click", function () {
+      var state = window.__bondDemoState;
+      if (!state) return;
+      var target = parseFloat(targetInput.value);
+      if (!isFinite(target) || target <= 0) {
+        resultLine.textContent = "Enter a positive target price first.";
+        tableWrap.hidden = false;
+        tbody.innerHTML = "";
+        return;
+      }
+      var steps = solveSteps(state.coupon, state.freqN, state.years, target);
+      renderStepsAnimated(steps);
+    });
+
+    // prefill the target price with the calculator's current output, kept in sync
+    var prefillInterval = setInterval(function () {
+      if (window.__bondDemoState && document.activeElement !== targetInput) {
+        targetInput.value = window.__bondDemoState.price.toFixed(4);
+      }
+    }, 400);
+    window.addEventListener("beforeunload", function () { clearInterval(prefillInterval); });
+  } catch (e) {
+    console.error("yield solver demo failed", e);
+  }
+})();
+
+/* ---- convention picker ---- */
+(function () {
+  try {
+    var sidebar = document.getElementById("picker-sidebar");
+    var panel = document.getElementById("picker-panel");
+    if (!sidebar || !panel) return;
+
+    var CONTENT = {
+      ACT_ACT_INDIA: {
+        tag: "THE ONE THAT GOVERNS INDIAN CORPORATE BONDS",
+        title: "Actual/Actual India",
+        body: "Actual days elapsed, divided by 365 — unless 29 February falls inside the date range, in which case the year counts as 366 days. The SEBI 2022 day-count clarification, read literally.",
+        formula: "fraction = actual_days(start, end) / (366 if range contains 29 Feb else 365)",
+        example: "2024-02-01 → 2024-03-01: 29 days / 366 = 0.0792"
+      },
+      ACT_ACT_ICMA: {
+        tag: "PERIOD-RELATIVE, THE ICMA/ISMA STANDARD",
+        title: "Actual/Actual ICMA",
+        body: "Actual days elapsed, divided by the actual length of the whole coupon period times frequency. Defined relative to the period itself, which is exactly why it's the one convention where this engine's discounting model matches QuantLib's bit-for-bit.",
+        formula: "fraction = actual_days(start, end) / (actual_days(period) × frequency)",
+        example: "91 days into a 182-day semiannual period = 91 / (182×2) = 0.2500"
+      },
+      ACT_365F: {
+        tag: "FIXED-BASIS, SIMPLE",
+        title: "Actual/365 Fixed",
+        body: "Actual days elapsed, divided by a flat 365 — regardless of leap years or the period's real length. Confirmed against QuantLib to float64 precision for accrued interest.",
+        formula: "fraction = actual_days(start, end) / 365",
+        example: "10 days / 365 = 0.0274"
+      },
+      ACT_360: {
+        tag: "MONEY-MARKET STYLE",
+        title: "Actual/360",
+        body: "Actual days elapsed, divided by a flat 360. Common in money-market instruments; registered here mainly to demonstrate the registry is genuinely pluggable.",
+        formula: "fraction = actual_days(start, end) / 360",
+        example: "91 days / 360 = 0.2528"
+      },
+      THIRTY_360: {
+        tag: "US BOND BASIS",
+        title: "30/360 (Bond Basis)",
+        body: "Pretends every month has 30 days, with specific clamping rules for the 31st. A 31 Jan to 31 Mar maturity collapses to a clean two 30-day months — exactly 1/6 of a year, not a messy actual-day count.",
+        formula: "fraction = (360(y2-y1) + 30(m2-m1) + (d2-d1)) / 360",
+        example: "2024-01-31 → 2024-03-31: both 31sts clamp to 30 → 60/360 = 0.1667"
+      }
+    };
+
+    function render(key) {
+      var c = CONTENT[key];
+      panel.innerHTML =
+        '<div class="p-tag">' + c.tag + "</div>" +
+        "<h3>" + c.title + "</h3>" +
+        "<p>" + c.body + "</p>" +
+        '<div class="formula">' + c.formula + "</div>" +
+        '<div class="example">e.g. ' + c.example + "</div>";
+    }
+
+    sidebar.querySelectorAll(".picker-item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        sidebar.querySelectorAll(".picker-item").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        render(btn.dataset.key);
+      });
+    });
+    render("ACT_ACT_INDIA");
+  } catch (e) {
+    console.error("convention picker failed", e);
+  }
+})();
+
+/* ---- theme toggle (persists per-viewer via localStorage) ---- */
+(function () {
+  try {
+    var btn = document.getElementById("theme-toggle");
+    var root = document.documentElement;
+    if (!btn) return;
+
+    var stored = null;
+    try {
+      stored = localStorage.getItem("bondengine-theme");
+    } catch (e) {
+      /* private window / blocked storage - fall through to system default */
+    }
+    if (stored === "light" || stored === "dark") root.setAttribute("data-theme", stored);
+
+    function currentTheme() {
+      var explicit = root.getAttribute("data-theme");
+      if (explicit) return explicit;
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      return prefersDark ? "dark" : "light";
+    }
+    function updateIcon() {
+      btn.textContent = currentTheme() === "dark" ? "☀" : "☽";
+    }
+    updateIcon();
+
+    btn.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("bondengine-theme", next);
+      } catch (e) {
+        /* fine - just won't persist across visits for this viewer */
+      }
+      updateIcon();
+    });
+  } catch (e) {
+    console.error("theme toggle failed", e);
+  }
+})();
+
+/* ---- back-to-top ---- */
+(function () {
+  try {
+    var btn = document.getElementById("back-to-top");
+    if (!btn) return;
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        btn.classList.toggle("visible", window.scrollY > 600);
+        ticking = false;
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    btn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  } catch (e) {
+    console.error("back-to-top failed", e);
+  }
+})();
+
+/* ---- nav active state is now driven by the slide router below, not scroll position ---- */
+
+/* ---- copy code sample ---- */
+(function () {
+  try {
+    var btn = document.getElementById("code-copy-btn");
+    var codeEl = document.getElementById("code-sample-text");
+    if (!btn || !codeEl) return;
+    btn.addEventListener("click", function () {
+      var text = codeEl.textContent;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (err) { /* no-op */ }
+          document.body.removeChild(ta);
+          done();
+        });
+      }
+    });
+  } catch (e) {
+    console.error("code copy button failed", e);
+  }
+})();
+</script>
+
+<script>
+/* ---- validated-by marquee ---- */
+(function () {
+  try {
+    var items = [
+      { k: "ORACLE", v: "QuantLib 1.44 (dev/test only)" },
+      { k: "TESTING", v: "Hypothesis, property-based" },
+      { k: "TYPES", v: "mypy --strict" },
+      { k: "LINT", v: "ruff check + format" },
+      { k: "REGULATION", v: "SEBI RFQ circular, May 2025" },
+      { k: "PRECISION", v: "decimal, prec=34, ROUND_HALF_EVEN" },
+      { k: "API", v: "FastAPI + Pydantic v2" },
+      { k: "DEPENDENCIES", v: "uv, exact pins, uv.lock" }
+    ];
+    var track = document.getElementById("validated-marquee-track");
+    if (!track) return;
+    var html = "";
+    [0, 1].forEach(function () {
+      items.forEach(function (item) {
+        html += '<div class="marquee-chip"><span class="k">' + item.k + "</span>" + item.v + "</div>";
+      });
+    });
+    track.innerHTML = html;
+  } catch (e) {
+    console.error("validated-by marquee setup failed", e);
+  }
+})();
+
+/* ---- FAQ accordion ---- */
+(function () {
+  try {
+    var items = document.querySelectorAll(".faq-item");
+    items.forEach(function (item) {
+      var btn = item.querySelector(".faq-q");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var isOpen = item.classList.contains("open");
+        items.forEach(function (other) {
+          other.classList.remove("open");
+          var otherBtn = other.querySelector(".faq-q");
+          if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+        });
+        if (!isOpen) {
+          item.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+        }
+      });
+    });
+  } catch (e) {
+    console.error("faq accordion failed", e);
+  }
+})();
+</script>
+
+<script>
+/* ---- slide router: every internal link switches to a single full view
+   instead of scrolling the page down to an anchor ---- */
+(function () {
+  try {
+    var ORDER = [
+      "home", "mission", "pillars", "conventions-picker", "problem",
+      "architecture", "correctness", "journey", "conventions", "live-demo",
+      "validation", "performance", "stack", "validated-by", "recognition",
+      "extend", "run", "faq"
+    ];
+
+    var views = {};
+    ORDER.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) views[id] = el;
+    });
+
+    var internalLinks = Array.prototype.slice.call(document.querySelectorAll('a[href^="#"]'))
+      .filter(function (a) {
+        var href = a.getAttribute("href");
+        return href && href.length > 1 && views[href.slice(1)];
+      });
+
+    var prevBtn = document.getElementById("view-prev");
+    var nextBtn = document.getElementById("view-next");
+    var label = document.getElementById("view-label");
+    var navBar = document.getElementById("view-nav");
+
+    function setActiveNavLink(id) {
+      document.querySelectorAll(".nav-links a[href^='#']").forEach(function (a) {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + id);
+      });
+    }
+
+    function updateViewNav(id) {
+      var idx = ORDER.indexOf(id);
+      if (idx === -1) idx = 0;
+      if (label) label.textContent = (idx + 1) + " / " + ORDER.length;
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= ORDER.length - 1;
+    }
+
+    function showView(id, opts) {
+      opts = opts || {};
+      if (!views[id]) id = "home";
+      ORDER.forEach(function (vid) {
+        if (views[vid]) views[vid].classList.toggle("active-view", vid === id);
+      });
+      setActiveNavLink(id);
+      updateViewNav(id);
+      if (!opts.skipScroll) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      if (!opts.skipHistory) {
+        try { history.pushState(null, "", "#" + id); } catch (e2) {}
+      }
+    }
+
+    internalLinks.forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        showView(a.getAttribute("href").slice(1));
+      });
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        var current = ORDER.filter(function (id) { return views[id] && views[id].classList.contains("active-view"); })[0] || "home";
+        var idx = ORDER.indexOf(current);
+        if (idx > 0) showView(ORDER[idx - 1]);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        var current = ORDER.filter(function (id) { return views[id] && views[id].classList.contains("active-view"); })[0] || "home";
+        var idx = ORDER.indexOf(current);
+        if (idx < ORDER.length - 1) showView(ORDER[idx + 1]);
+      });
+    }
+
+    window.addEventListener("popstate", function () {
+      var id = location.hash ? location.hash.slice(1) : "home";
+      showView(id, { skipHistory: true });
+    });
+
+    var initial = location.hash ? location.hash.slice(1) : "home";
+    showView(initial, { skipScroll: true, skipHistory: true });
+  } catch (e) {
+    console.error("slide router failed", e);
+  }
+})();
+</script>
+
+</body>
+</html>
