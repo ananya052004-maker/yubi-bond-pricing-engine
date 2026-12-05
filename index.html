@@ -127,9 +127,16 @@ a { color: inherit; }
 /* ---- top nav ---- */
 .topnav-outer {
   background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  position: sticky;
+  top: 0;
+  z-index: 25;
   margin-top: calc(-1 * env(safe-area-inset-top, 0px));
   padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--line), 0 10px 24px -18px rgba(18, 23, 58, 0.35);
 }
 .topnav {
   display: flex;
@@ -142,18 +149,50 @@ a { color: inherit; }
   max-width: 1200px;
   margin: 0 auto;
 }
-.topnav .brand { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+.topnav .brand { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; transition: opacity 0.15s ease; }
+.topnav .brand:hover { opacity: 0.85; }
 .topnav .brand .mark {
   width: 1.9rem; height: 1.9rem;
   border-radius: 8px;
   background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-tan));
   display: flex; align-items: center; justify-content: center;
   font-family: var(--font-display); font-weight: 800; color: var(--ink); font-size: 1rem;
+  box-shadow: 0 2px 10px rgba(232, 98, 61, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+.topnav .brand:hover .mark { transform: rotate(-6deg) scale(1.06); box-shadow: 0 4px 16px rgba(232, 98, 61, 0.4); }
 .topnav .nav-links { display: flex; align-items: center; gap: 1.8rem; font-size: 14.5px; color: var(--fg); }
-.topnav .nav-links a { text-decoration: none; opacity: 0.85; }
+.topnav .nav-links a {
+  text-decoration: none;
+  opacity: 0.78;
+  position: relative;
+  padding: 0.3rem 0.05rem;
+  transition: opacity 0.15s ease;
+}
+.topnav .nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 100%;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: right 0.2s ease;
+}
 .topnav .nav-links a:hover { opacity: 1; }
+.topnav .nav-links a:hover::after { right: 0; }
 .topnav .nav-cta { display: flex; align-items: center; gap: 0.7rem; }
+.topnav .nav-cta .btn:not(.ghost) {
+  position: relative;
+  animation: nav-cta-glow 2.8s ease-in-out infinite;
+}
+@keyframes nav-cta-glow {
+  0%, 100% { box-shadow: 0 6px 18px rgba(232, 98, 61, 0.28); }
+  50% { box-shadow: 0 6px 24px rgba(232, 98, 61, 0.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-cta .btn:not(.ghost) { animation: none; }
+}
 @media (max-width: 760px) {
   .topnav .nav-links { display: none; }
 }
@@ -745,7 +784,173 @@ a:focus-visible, button:focus-visible, input:focus-visible,
 .back-to-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .back-to-top { transition: opacity 0.01s linear; } }
 
-.nav-links a.active { color: var(--accent); font-weight: 700; }
+/* ---- AI assistant widget ---- */
+.ai-bot-launcher {
+  position: fixed;
+  left: calc(1.4rem + env(safe-area-inset-left, 0px));
+  bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px));
+  width: 3.3rem; height: 3.3rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), #FFA97A);
+  color: #FFFFFF;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 10px 28px rgba(232, 98, 61, 0.4);
+  z-index: 40;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ai-bot-launcher:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 32px rgba(232, 98, 61, 0.5); }
+.ai-bot-launcher::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid var(--accent);
+  opacity: 0.45;
+  animation: ai-bot-ring 2.4s ease-out infinite;
+}
+.ai-bot-launcher .dot {
+  position: absolute;
+  top: 0.1rem; right: 0.1rem;
+  width: 0.65rem; height: 0.65rem;
+  border-radius: 999px;
+  background: var(--pastel-green);
+  border: 2px solid var(--bg);
+}
+@keyframes ai-bot-ring {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-bot-launcher::before { animation: none; display: none; }
+}
+.ai-bot-panel {
+  position: fixed;
+  left: calc(1.4rem + env(safe-area-inset-left, 0px));
+  bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+  width: min(21rem, calc(100vw - 2.8rem));
+  max-height: min(30rem, calc(100vh - 8rem));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 20px 48px rgba(18, 23, 58, 0.28);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.ai-bot-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .ai-bot-panel { transition: opacity 0.01s linear; } }
+.ai-bot-head {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(135deg, var(--accent), #FFA97A);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+.ai-bot-head .mark {
+  width: 1.9rem; height: 1.9rem;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.22);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.ai-bot-head .meta { flex: 1; min-width: 0; }
+.ai-bot-head .meta b { display: block; font-family: var(--font-display); font-size: 13.5px; }
+.ai-bot-head .meta span { display: block; font-size: 11px; opacity: 0.85; }
+.ai-bot-head button {
+  width: 1.8rem; height: 1.8rem;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255,255,255,0.18);
+  color: #FFFFFF;
+  cursor: pointer;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.ai-bot-head button:hover { background: rgba(255,255,255,0.3); }
+.ai-bot-msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-size: 13px;
+  background: var(--bg-alt);
+}
+.ai-bot-msg { max-width: 86%; padding: 0.55rem 0.8rem; border-radius: 12px; line-height: 1.45; }
+.ai-bot-msg.bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); color: var(--fg); border-bottom-left-radius: 3px; }
+.ai-bot-msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 3px; }
+.ai-bot-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0 1rem 0.8rem; background: var(--bg-alt); flex-shrink: 0; }
+.ai-bot-quick button {
+  font-size: 11.5px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+}
+.ai-bot-quick button:hover { border-color: var(--accent); color: var(--accent); }
+.ai-bot-jump {
+  display: inline-block;
+  margin-top: 0.4rem;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 11.5px;
+  font-family: var(--font-body);
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ai-bot-msg.bot .ai-bot-jump { color: var(--accent); }
+.ai-bot-msg.user .ai-bot-jump { color: inherit; }
+.ai-bot-form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.ai-bot-form input {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-size: 13px;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--fg);
+}
+.ai-bot-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ai-bot-form button {
+  width: 2.3rem; height: 2.3rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.ai-bot-form button:hover { filter: brightness(1.08); }
+@media (max-width: 460px) {
+  .ai-bot-panel { left: 0.9rem; right: 0.9rem; width: auto; bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+.nav-links a.active { color: var(--accent); font-weight: 700; opacity: 1; }
+.nav-links a.active::after { right: 0; }
 
 /* glossary tooltips on finance jargon */
 .gloss {
@@ -1652,6 +1857,26 @@ DAYCOUNT_REGISTRY.register(<span class="kw">"ACT_364"</span>, Actual364())</pre>
 </footer>
 
 <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+
+<button class="ai-bot-launcher" id="ai-bot-launcher" type="button" aria-label="Open BondEngine assistant" aria-expanded="false" aria-controls="ai-bot-panel">
+  &#128172;<span class="dot" id="ai-bot-dot"></span>
+</button>
+<div class="ai-bot-panel" id="ai-bot-panel" role="dialog" aria-label="BondEngine assistant" aria-hidden="true">
+  <div class="ai-bot-head">
+    <div class="mark">&#129302;</div>
+    <div class="meta">
+      <b>BondEngine Assistant</b>
+      <span>Answers from this project's own docs</span>
+    </div>
+    <button type="button" id="ai-bot-close" aria-label="Close assistant">&#10005;</button>
+  </div>
+  <div class="ai-bot-msgs" id="ai-bot-msgs"></div>
+  <div class="ai-bot-quick" id="ai-bot-quick"></div>
+  <form class="ai-bot-form" id="ai-bot-form">
+    <input type="text" id="ai-bot-input" placeholder="Ask about conventions, pricing, tests..." autocomplete="off" aria-label="Ask the BondEngine assistant">
+    <button type="submit" aria-label="Send">&#8594;</button>
+  </form>
+</div>
 
 <nav class="view-nav" id="view-nav" aria-label="Section navigation">
   <button type="button" id="view-prev" aria-label="Previous section">&larr;</button>
@@ -2614,6 +2839,176 @@ DAYCOUNT_REGISTRY.register(<span class="kw">"ACT_364"</span>, Actual364())</pre>
   }
 })();
 
+/* ---- AI assistant widget: deterministic FAQ matching over this project's
+   own docs, no network calls - fitting for a "deterministic pricing engine"
+   showcase, and works identically on claude.ai and on GitHub Pages ---- */
+(function () {
+  try {
+    var launcher = document.getElementById("ai-bot-launcher");
+    var panel = document.getElementById("ai-bot-panel");
+    var closeBtn = document.getElementById("ai-bot-close");
+    var msgsEl = document.getElementById("ai-bot-msgs");
+    var quickEl = document.getElementById("ai-bot-quick");
+    var form = document.getElementById("ai-bot-form");
+    var input = document.getElementById("ai-bot-input");
+    var dot = document.getElementById("ai-bot-dot");
+    if (!launcher || !panel || !msgsEl || !form || !input) return;
+
+    var FAQ = [
+      { keys: ["day count", "daycount", "convention", "act_act", "30/360", "360"],
+        a: "Five day-count conventions are implemented as independent, registered strategies: ACT_ACT_ICMA, ACT_ACT_INDIA, ACT_365F, ACT_360, and THIRTY_360. Adding a new one never touches the schedule generator, pricer, or anything else - see the \"Conventions\" section.",
+        view: "conventions" },
+      { keys: ["duration", "convexity", "pv01", "risk"],
+        a: "Risk measures - Macaulay duration, modified duration, convexity, and PV01 - are computed analytically from the same cash-flow schedule the pricer uses, so they're always consistent with the quoted price. Check the \"Live demo\" slide to see them update as you move the yield slider.",
+        view: "live-demo" },
+      { keys: ["accrued", "clean price", "dirty price", "settlement"],
+        a: "Clean price is dirty price minus accrued interest, and accrued interest depends on the day-count convention - but discounting itself is tied only to coupon frequency, never to the accrual convention. The live calculator lets you change both independently.",
+        view: "live-demo" },
+      { keys: ["z-spread", "zspread", "spread", "curve"],
+        a: "Z-spread is the one stretch feature beyond the core spec: the constant spread over a benchmark zero curve's own shape that reprices a bond back to its observed market price - a genuine relative-value measure, not just a flat yield. It's exposed as POST /zspread.",
+        view: "correctness" },
+      { keys: ["test", "tests", "166", "hypothesis", "quantlib", "parity"],
+        a: "166 tests: unit tests, Hypothesis property-based invariants, hand-derived golden values, QuantLib external parity (used only as a test oracle, never a runtime dependency), and 5,000-bond batch-vs-reference parity at 1e-8 tolerance.",
+        view: "correctness" },
+      { keys: ["batch", "numpy", "throughput", "fast", "speed", "performance"],
+        a: "A separate NumPy float64 engine exists purely for throughput when pricing many bonds at once - over 500K bonds/sec - and it's checked against the Decimal reference engine on 5,000 random bonds so the two can never silently drift apart.",
+        view: "performance" },
+      { keys: ["decimal", "precision", "float", "34", "rounding"],
+        a: "The reference pricer uses Python's decimal.Decimal with an explicit 34-digit precision context, entered via localcontext rather than mutating the global default - binary float can't represent most decimal fractions exactly, and that error compounds across a bond's cash-flow schedule.",
+        view: "architecture" },
+      { keys: ["run", "docker", "install", "quickstart", "setup", "local"],
+        a: "`make run` builds the Docker image and runs the demo end-to-end; `make test` runs the full suite via uv; `make api` starts the FastAPI server. The CLI also works directly as `python -m bondengine.cli {hello,demo,price,bench}`. See the \"Run it\" slide for exact commands.",
+        view: "run" },
+      { keys: ["api", "endpoint", "fastapi", "rest", "post"],
+        a: "FastAPI exposes /price, /yield, /risk, /risk/scenarios, /explain, /batch, and /zspread, all Pydantic-validated. Interactive docs are at /docs once `make api` is running.",
+        view: "run" },
+      { keys: ["graded", "scope", "official", "yubi", "submission", "real"],
+        a: "This page is a non-graded showcase - an interactive walkthrough, not part of the official submission. The actual graded engine is the GitHub repository itself; see \"Status and known limitations\" in the README for exactly what's in and out of scope.",
+        view: "problem" },
+      { keys: ["schedule", "sebi", "business day", "holiday"],
+        a: "Since SEBI's May 2025 RFQ circular, yield-to-price uses the unadjusted scheduled due dates, while actual cash moves on business-day-adjusted payment dates. The schedule generator always returns both together so pricing code can't accidentally use the wrong one.",
+        view: "conventions" },
+      { keys: ["who", "built", "author", "candidate"],
+        a: "Built independently as a candidate submission for Yubi's Engineering Campus Challenge, Problem 1. Every number on this page comes straight from this repository's own test suite and bench/results.json." }
+    ];
+
+    var QUICK = [
+      "What day-count conventions are supported?",
+      "How is duration/convexity computed?",
+      "What's the Z-spread feature?",
+      "Is this page part of the graded submission?",
+      "How do I run it locally?"
+    ];
+
+    var opened = false;
+    var seeded = false;
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function addMsg(role, text, viewId) {
+      var bubble = document.createElement("div");
+      bubble.className = "ai-bot-msg " + role;
+      bubble.textContent = text;
+      msgsEl.appendChild(bubble);
+      if (role === "bot" && viewId) {
+        var jump = document.createElement("button");
+        jump.type = "button";
+        jump.className = "ai-bot-jump";
+        jump.textContent = "Take me there →";
+        jump.addEventListener("click", function () {
+          if (window.__bondShowView) window.__bondShowView(viewId);
+          closePanel();
+        });
+        bubble.appendChild(document.createElement("br"));
+        bubble.appendChild(jump);
+      }
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }
+
+    function answer(text) {
+      var lower = text.toLowerCase();
+      var best = null, bestScore = 0;
+      FAQ.forEach(function (entry) {
+        var score = 0;
+        entry.keys.forEach(function (k) { if (lower.indexOf(k) !== -1) score++; });
+        if (score > bestScore) { bestScore = score; best = entry; }
+      });
+      window.setTimeout(function () {
+        if (best) {
+          addMsg("bot", best.a, best.view);
+        } else {
+          addMsg("bot", "I only answer from this project's own docs, so I don't have a canned answer for that. Try asking about day-count conventions, accrued interest, duration/convexity, Z-spread, tests, or how to run it - or browse the FAQ slide directly.", "faq");
+        }
+      }, 320);
+    }
+
+    function renderQuick() {
+      quickEl.innerHTML = "";
+      QUICK.forEach(function (q) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = q;
+        b.addEventListener("click", function () {
+          addMsg("user", q);
+          answer(q);
+        });
+        quickEl.appendChild(b);
+      });
+    }
+
+    function seed() {
+      if (seeded) return;
+      seeded = true;
+      addMsg("bot", "Hi! I'm a small deterministic FAQ assistant for BondEngine - ask me about conventions, pricing, risk measures, or how to run the project.");
+      renderQuick();
+    }
+
+    function openPanel() {
+      opened = true;
+      panel.classList.add("open");
+      panel.setAttribute("aria-hidden", "false");
+      launcher.setAttribute("aria-expanded", "true");
+      if (dot) dot.style.display = "none";
+      seed();
+      window.setTimeout(function () { input.focus(); }, 180);
+      try { localStorage.setItem("bondengine_bot_seen", "1"); } catch (e2) {}
+    }
+
+    function closePanel() {
+      opened = false;
+      panel.classList.remove("open");
+      panel.setAttribute("aria-hidden", "true");
+      launcher.setAttribute("aria-expanded", "false");
+    }
+
+    launcher.addEventListener("click", function () {
+      if (opened) closePanel(); else openPanel();
+    });
+    if (closeBtn) closeBtn.addEventListener("click", closePanel);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && opened) closePanel();
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      if (!text) return;
+      addMsg("user", text);
+      input.value = "";
+      answer(text);
+    });
+
+    try {
+      if (localStorage.getItem("bondengine_bot_seen") === "1" && dot) dot.style.display = "none";
+    } catch (e3) {}
+  } catch (e) {
+    console.error("ai bot widget failed", e);
+  }
+})();
+
 /* ---- nav active state is now driven by the slide router below, not scroll position ---- */
 
 /* ---- copy code sample ---- */
@@ -2756,6 +3151,8 @@ DAYCOUNT_REGISTRY.register(<span class="kw">"ACT_364"</span>, Actual364())</pre>
         try { history.pushState(null, "", "#" + id); } catch (e2) {}
       }
     }
+
+    window.__bondShowView = showView;
 
     internalLinks.forEach(function (a) {
       a.addEventListener("click", function (e) {
