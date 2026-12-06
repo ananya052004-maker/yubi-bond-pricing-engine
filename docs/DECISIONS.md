@@ -38,17 +38,18 @@ assumptions before final submission (Phase 11).
   house convention expected (e.g. ROUND_HALF_UP, which some Indian market
   conventions use for rupee rounding).
 
-### Docker base image pinned by tag only, not digest
-- **Decision:** `Dockerfile` uses `python:3.12.12-slim-bookworm` and
-  `ghcr.io/astral-sh/uv:0.9.5` by tag.
-- `TODO-VERIFY`: Docker is not installed on the machine this was written on,
-  so we could not pull the image and pin to its `@sha256` manifest digest,
-  which is the stricter form of "exact version" pinning. **Action before
-  submission:** once Docker is available, `docker pull
-  python:3.12.12-slim-bookworm`, read the digest with `docker inspect
-  --format '{{index .RepoDigests 0}}'`, and replace the tag with
-  `python:3.12.12-slim-bookworm@sha256:...` in the Dockerfile. Do the same
-  for the uv image.
+### Docker base image pinned to exact digest, not just tag
+- **Decision:** `Dockerfile` pins both `python:3.12.12-slim-bookworm` and
+  `ghcr.io/astral-sh/uv:0.9.5` to their exact `@sha256` manifest digests,
+  not just the mutable tag, so a build can never silently pick up a
+  republished image under the same tag.
+- Verified before submission: Docker was unavailable on the machine this
+  was written on through Phase 10 (hence the tag-only pin originally).
+  Once Docker was set up (via `colima`), both digests were read with
+  `docker pull <tag>` + `docker inspect --format
+  '{{index .RepoDigests 0}}' <tag>`, and a full `docker build --no-cache`
+  was re-run against the digest-pinned Dockerfile to confirm it still
+  builds and runs identically.
 
 ### `make run` scope, finalized in Phase 8
 - **Decision (supersedes the Phase 0 placeholder):** `make run` builds

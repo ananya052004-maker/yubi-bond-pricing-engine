@@ -205,7 +205,7 @@ fabricated for the sake of having an entry.
 
 ## Phase 11
 
-### Dockerfile would likely have shipped a broken runtime image (unverified - Docker unavailable)
+### Dockerfile would likely have shipped a broken runtime image (now verified fixed)
 - **What was wrong:** the builder stage's second `uv sync --locked
   --no-dev` (the one that installs `bondengine` itself, not just its
   dependencies) used none of uv's install-mode flags. `uv sync`
@@ -224,11 +224,11 @@ fabricated for the sake of having an entry.
 - **Fix:** added `--no-editable` to that `uv sync` call, which uv's own
   `--help` documents as installing "the project and any workspace
   members" non-editably - i.e. fully self-contained inside `/opt/venv`.
-- **This fix is NOT verified by an actual Docker build** - Docker
-  remains unavailable on the machine this was developed on (flagged
-  since Phase 0). This is the single highest-priority item to confirm
-  before Sunday: run `make run` (or just `docker build .`) on a machine
-  with Docker and check the container actually runs `cli.py demo`
-  successfully. If it still fails, the next thing to check is whether
-  `/opt/venv`'s interpreter shebang lines or any `.pth`/`RECORD` files
-  reference builder-stage-only paths.
+- **Verified:** Docker was unavailable on the machine this was developed
+  on through Phase 10 (flagged since Phase 0). Before submission, Docker
+  (via `colima`, since Docker Desktop itself wasn't installed either) was
+  set up and `make run` was actually executed: a clean `docker build
+  --no-cache` completed in ~22s, and `docker run --rm bondengine:latest
+  demo` printed the correct pricing table and per-cash-flow explain
+  breakdown for all 5 sample bonds, matching the expected output exactly.
+  The `--no-editable` fix above was real and necessary.

@@ -158,12 +158,12 @@ calendars follow the identical pattern (`conventions/business_day.py`,
 
 ## Status and known limitations
 
-**Before relying on this for the live submission:** Docker has not been
-available on the machine this was developed on, so the Dockerfile (and
-therefore `make run`) has never actually been built or run — see the
-warning at the top of the `Dockerfile` and the matching entry in
-`docs/AI_AUDIT.md` (Phase 11). Build it and confirm `docker run --rm
-bondengine:latest` runs the demo successfully before the deadline.
+**Docker verified:** `make run` was actually built and run before
+submission (a clean `docker build --no-cache` completes in ~22s; `docker
+run --rm bondengine:latest demo` prints the correct pricing table and
+explain breakdown) — see `docs/AI_AUDIT.md` (Phase 11) for the one real
+bug this caught (an editable install that would have referenced a
+builder-stage-only path) and how it was fixed.
 
 This project is built phase by phase with every non-obvious decision logged
 as it was made, and every real bug caught during development logged

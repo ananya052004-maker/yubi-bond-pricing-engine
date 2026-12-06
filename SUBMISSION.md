@@ -1,7 +1,7 @@
 Submission Header: Problem 1 – High-Precision Bond Pricing Engine
-Candidate Name: [FILL IN — your name]
-Institution & Roll Identifier: [FILL IN — institution and roll/registration number]
-GitHub Repository Link: [FILL IN — public repo URL]
+Candidate Name: Ananya Jain
+Institution & Roll Identifier: Vellore Institute of Technology (VIT) | 23BCT0127
+GitHub Repository Link: https://github.com/ananya052004-maker/yubi-bond-pricing-engine
 Target Commit Hash: [FILL IN — `git rev-parse HEAD` just before submitting]
 
 ## 1. Problem Definition
@@ -74,9 +74,8 @@ NumPy 2.5.5 (`bench/results.json`, reproducible via `make bench`):
 reference-engine single-bond pricing latency is p50 ≈ 453µs, p95 ≈ 479µs,
 p99 ≈ 525µs (n=2000). The NumPy batch engine reprices 1,000 bonds in
 ≈2.0ms (≈501k bonds/sec), 10,000 in ≈24ms (≈414k bonds/sec), and 100,000 in
-≈351ms (≈285k bonds/sec) — throughput per bond falls somewhat at larger
-batch sizes from memory bandwidth on the wider matrices, not from any
-algorithmic change.
+≈351ms (≈285k bonds/sec) — throughput per bond falls at larger batch
+sizes from memory bandwidth, not algorithmic change.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
